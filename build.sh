@@ -1,14 +1,21 @@
 
-#!/usr/bin/env bash
+#!/bin/bash
 set -Eeuo pipefail
 
 echo "================================"
-echo "   PRO LINUX - ISO BUILD"
-echo "   Debian + XFCE"
+echo " PRO LINUX - Debian XFCE"
 echo "================================"
 
-sudo apt-get update
-sudo apt-get install -y live-build debootstrap squashfs-tools xorriso
+export DEBIAN_FRONTEND=noninteractive
+
+apt-get update
+apt-get install -y \
+  live-build \
+  debootstrap \
+  squashfs-tools \
+  xorriso \
+  coreutils \
+  bash
 
 mkdir -p config/package-lists
 
@@ -26,7 +33,6 @@ network-manager
 network-manager-gnome
 sudo
 nano
-vim
 wget
 curl
 git
@@ -36,13 +42,13 @@ locales
 desktop-base
 EOF
 
-sudo lb config \
+lb config \
   --distribution stable \
   --architectures amd64 \
   --binary-images iso-hybrid \
   --archive-areas "main contrib non-free non-free-firmware" \
   --debian-installer none
 
-sudo lb build
+lb build
 
 echo "PRO LINUX build finished."
