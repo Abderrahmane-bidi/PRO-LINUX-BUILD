@@ -1,54 +1,37 @@
 
-#!/bin/bash
-set -Eeuo pipefail
+name: Build PRO LINUX ISO
 
-echo "================================"
-echo " PRO LINUX - Debian XFCE"
-echo "================================"
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
 
-export DEBIAN_FRONTEND=noninteractive
+permissions:
+  contents: read
 
-apt-get update
-apt-get install -y \
-  live-build \
-  debootstrap \
-  squashfs-tools \
-  xorriso \
-  coreutils \
-  bash
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
 
-mkdir -p config/package-lists
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
 
-cat > config/package-lists/pro-linux.list.chroot <<'EOF'
-live-boot
-live-config
-live-config-systemd
-systemd-sysv
-xfce4
-xfce4-goodies
-lightdm
-thunar
-firefox-esr
-network-manager
-network-manager-gnome
-sudo
-nano
-wget
-curl
-git
-bash-completion
-fonts-dejavu
-locales
-desktop-base
-EOF
+      - name: Prepare build environment
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y live-build debootstrap squashfs-tools xorriso
 
-lb config \
-  --distribution stable \
-  --architectures amd64 \
-  --binary-images iso-hybrid \
-  --archive-areas "main contrib non-free non-free-firmware" \
-  --debian-installer none
+      - name: Build PRO LINUX
+        run: |
+          chmod +x build.sh
+          sudo ./build.sh
 
-lb build
-
-echo "PRO LINUX build finished."
+      - name: Upload ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: PRO-LINUX-ISO
+          path: "*.iso"
+          if-no-files-found: error
