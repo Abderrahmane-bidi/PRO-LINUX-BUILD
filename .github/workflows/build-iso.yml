@@ -1,33 +1,38 @@
-
-name: Build PRO LINUX ISO
+name: PRO LINUX ISO Build
 
 on:
   workflow_dispatch:
   push:
     branches:
       - main
+    paths:
+      - "**"
+      - "!README.md"
 
 permissions:
   contents: read
+
+concurrency:
+  group: pro-linux-iso-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 360
-
     steps:
-      - name: Download project
+      - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Build ISO
-        run: |
-          chmod +x build.sh
-          ./build.sh
+      - name: Build PRO LINUX
+        run: sudo bash build.sh
 
-      - name: Upload ISO
+      - name: Upload ISO and checksums
         uses: actions/upload-artifact@v4
         with:
-          name: PRO-LINUX-ISO
-          path: "*.iso"
+          name: PRO-LINUX-ISO-${{ github.run_number }}
+          path: |
+            output/*.iso
+            output/*.sha256
           if-no-files-found: error
-          
+          retention-days: 14
