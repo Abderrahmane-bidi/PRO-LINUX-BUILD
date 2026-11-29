@@ -21,7 +21,14 @@ jobs:
         uses: actions/checkout@v4
       - name: Build PRO LINUX
         run: sudo bash build.sh
+      - name: Install QEMU for boot test
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86
+      - name: Test ISO boot in QEMU (BIOS)
+        run: sudo bash scripts/09-test-boot.sh
       - name: Upload ISO and checksum
+        if: always() && hashFiles('output/*.iso') != ''
         uses: actions/upload-artifact@v4
         with:
           name: PRO-LINUX-Trixie-${{ github.run_number }}
