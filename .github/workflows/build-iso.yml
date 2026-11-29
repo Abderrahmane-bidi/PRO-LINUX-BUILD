@@ -1,5 +1,4 @@
-name: PRO LINUX ISO Build
-
+name: PRO LINUX Trixie ISO Build
 on:
   workflow_dispatch:
   push:
@@ -8,14 +7,11 @@ on:
     paths:
       - "**"
       - "!README.md"
-
 permissions:
   contents: read
-
 concurrency:
-  group: pro-linux-iso-${{ github.ref }}
+  group: pro-linux-trixie-build-${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -23,14 +19,12 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
-
       - name: Build PRO LINUX
         run: sudo bash build.sh
-
-      - name: Upload ISO and checksums
+      - name: Upload ISO and checksum
         uses: actions/upload-artifact@v4
         with:
-          name: PRO-LINUX-ISO-${{ github.run_number }}
+          name: PRO-LINUX-Trixie-${{ github.run_number }}
           path: |
             output/*.iso
             output/*.sha256

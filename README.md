@@ -1,55 +1,57 @@
 # PRO BUILD SYSTEM
 
-Official build framework for **PRO LINUX**, a Debian-based live distribution.
+Official build framework for **PRO LINUX**.
 
 **PRO LINUX — Power • Speed • Freedom**
 
-## Build design
+## Base system
 
-The build is split into numbered stages so each part can be maintained and diagnosed independently.
+- **Distribution:** Debian GNU/Linux 13 (Trixie), current stable
+- **Architecture:** AMD64
+- **Desktop:** XFCE 4
+- **Build engine:** debootstrap + chroot + SquashFS
+- **Boot:** GRUB 2 for BIOS and UEFI
+- **Live system:** Debian live-boot and live-config
+
+The base suite and package selection are maintained in **config/build.conf** and **config/packages.list**.
+
+## Build stages
 
 | Stage | Script | Responsibility |
 |---|---|---|
-| 01 | `scripts/01-prepare-host.sh` | Install host build dependencies |
-| 02 | `scripts/02-packages.sh` | Define the desktop and application package set |
-| 03 | `scripts/03-branding.sh` | Add PRO LINUX identity to the live system |
-| 04 | `scripts/04-configure.sh` | Configure Debian Live |
-| 05 | `scripts/05-build-iso.sh` | Build the live image |
-| 06 | `scripts/06-collect-iso.sh` | Collect the generated ISO |
-| 07 | `scripts/07-checksums.sh` | Generate SHA-256 checksums |
-| 08 | `scripts/08-test-iso.sh` | Check the ISO and live filesystem |
-
-## Requirements
-
-- A Debian/Ubuntu-based build host or the GitHub Actions Ubuntu 24.04 runner
-- Internet access
-- Root privileges for package installation and image construction
-- Sufficient free disk space for a full live-system build
+| 01 | scripts/01-prepare-host.sh | Install host-side build tools |
+| 02 | scripts/02-bootstrap-base.sh | Create a clean Debian Trixie root filesystem using debootstrap |
+| 03 | scripts/03-install-packages.sh | Install Linux kernel, live boot, XFCE, browser, firmware and utilities |
+| 04 | scripts/04-customize-rootfs.sh | Configure the PRO LINUX identity, live account and LightDM |
+| 05 | scripts/05-build-filesystem.sh | Prepare kernel/initramfs and generate compressed SquashFS |
+| 06 | scripts/06-prepare-boot.sh | Write GRUB boot entries |
+| 07 | scripts/07-build-iso.sh | Create the bootable ISO using grub-mkrescue |
+| 08 | scripts/08-verify-iso.sh | Verify live files, BIOS/UEFI boot entries, SquashFS and checksum |
 
 ## Build locally
 
-From the repository root:
+On a Debian/Ubuntu AMD64 host with internet access and sufficient free disk space:
 
-```bash
-sudo bash build.sh
-```
+**sudo bash build.sh**
 
-The orchestrator runs each stage in order and writes a timestamped log under `logs/`.
+Generated files:
+- output/PRO-LINUX-1.0-trixie-amd64.iso
+- output/PRO-LINUX-1.0-trixie-amd64.iso.sha256
+- Timestamped logs in logs/
 
-Generated images and checksums are placed in `output/`.
+## GitHub Actions
 
-## Build with GitHub Actions
+Open **Actions → PRO LINUX Trixie ISO Build → Run workflow**. The workflow uploads the ISO and SHA-256 file as an artifact after a successful build. Pushes to main also trigger a build when project files change.
 
-Open **Actions → PRO LINUX ISO Build → Run workflow**. A successful run uploads an artifact named `PRO-LINUX-ISO-<run number>`.
+## Live session
 
-Pushes to `main` also trigger the workflow when project files change.
+The initial live-session account is **pro** with password **live**. Change this before publishing a public image. The live account has passwordless sudo for the live environment.
 
-## Important notes
+## Scope and verification
 
-- This is the initial modular build-system foundation. The first successful CI run is required before calling the ISO pipeline verified.
-- The package selection and Debian Live configuration will be refined after reviewing the build logs and testing the resulting ISO in a virtual machine.
-- The build does not partition or install to a physical disk.
-- Do not delete previous build output until you have backed up anything you need.
+This engine creates a Debian-based live ISO. It does **not** yet include a disk installer or a graphical installer such as Calamares. The current automated checks inspect the ISO structure, boot records and SquashFS; a full interactive BIOS/UEFI boot test in a virtual machine is still required before calling a release fully tested.
+
+Do not treat a successful ISO creation as proof that all hardware boots correctly. Test it in a virtual machine first, then on supported hardware.
 
 ## Project
 

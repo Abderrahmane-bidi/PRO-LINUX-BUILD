@@ -1,0 +1,42 @@
+# Core live boot and kernel
+linux-image-amd64
+initramfs-tools
+live-boot
+live-boot-initramfs-tools
+live-config
+live-config-systemd
+systemd-sysv
+
+# Xorg and XFCE desktop
+xserver-xorg
+xfce4
+xfce4-goodies
+xfce4-terminal
+thunar
+thunar-archive-plugin
+lightdm
+lightdm-gtk-greeter
+dbus-x11
+polkitd
+pkexec
+
+# Networking and browser
+network-manager
+network-manager-gnome
+firefox-esr
+
+# Firmware and hardware support
+firmware-linux
+firmware-linux-nonfree
+
+# Everyday tools
+sudo
+nano
+wget
+curl
+git
+locales
+fonts-dejavu
+fonts-noto-core
+pavucontrol
+ristretto
