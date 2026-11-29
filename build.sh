@@ -1,37 +1,41 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
 
-name: Build PRO LINUX ISO
+ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+cd "$ROOT_DIR"
 
-on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
+if [[ "${EUID}" -ne 0 ]]; then
+  echo "PRO BUILD SYSTEM must run as root: sudo bash build.sh" >&2
+  exit 1
+fi
 
-permissions:
-  contents: read
+LOG_DIR="$ROOT_DIR/logs"
+mkdir -p "$LOG_DIR"
+LOG_FILE="$LOG_DIR/build-$(date -u +%Y%m%d-%H%M%S).log"
+exec > >(tee -a "$LOG_FILE") 2>&1
 
-jobs:
-  build:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 360
+run_stage() {
+  local script="$1"
+  echo
+  echo "=================================================="
+  echo "PRO BUILD SYSTEM :: $script"
+  echo "=================================================="
+  bash "$ROOT_DIR/scripts/$script"
+}
 
-    steps:
-      - name: Download project
-        uses: actions/checkout@v4
+echo "PRO LINUX — Power • Speed • Freedom"
+echo "Build started: $(date -u --iso-8601=seconds)"
 
-      - name: Prepare build environment
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y live-build debootstrap squashfs-tools xorriso
+run_stage 01-prepare-host.sh
+run_stage 02-packages.sh
+run_stage 03-branding.sh
+run_stage 04-configure.sh
+run_stage 05-build-iso.sh
+run_stage 06-collect-iso.sh
+run_stage 07-checksums.sh
+run_stage 08-test-iso.sh
 
-      - name: Build PRO LINUX
-        run: |
-          chmod +x build.sh
-          sudo ./build.sh
-
-      - name: Upload ISO
-        uses: actions/upload-artifact@v4
-        with:
-          name: PRO-LINUX-ISO
-          path: "*.iso"
-          if-no-files-found: error
+echo
+echo "PRO BUILD SYSTEM finished."
+echo "Artifacts: $ROOT_DIR/output/"
+echo "Build log: $LOG_FILE"
