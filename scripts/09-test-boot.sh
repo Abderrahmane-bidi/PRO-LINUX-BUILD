@@ -10,7 +10,7 @@ BOOT_LOG="$LOG_DIR/qemu-bios-boot.log"
 log "Starting PRO LINUX BIOS boot test in QEMU."
 set +e
 timeout --signal=TERM --kill-after=15s 300s "$QEMU_BIN" \
-  -machine accel=tcg,thread=multi \
+  -machine accel=tcg \
   -cpu max -m 4096 -smp 2 \
   -cdrom "$ISO_PATH" -boot order=d \
   -display none -serial stdio -monitor none -no-reboot \
