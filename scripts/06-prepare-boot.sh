@@ -11,7 +11,7 @@ set default=0
 set timeout=7
 menuentry "Start PRO LINUX (Debian 13 Trixie)" {
     search --no-floppy --file --set=root /live/vmlinuz
-    linux /live/vmlinuz boot=live components username=$LIVE_USER hostname=pro-linux quiet splash
+    linux /live/vmlinuz boot=live components username=$LIVE_USER hostname=pro-linux console=tty0 console=ttyS0,115200n8 systemd.show_status=1
     initrd /live/initrd.img
 }
 menuentry "PRO LINUX - Safe Graphics" {
@@ -21,4 +21,4 @@ menuentry "PRO LINUX - Safe Graphics" {
 }
 EOF
 command -v grub-mkrescue >/dev/null 2>&1 || die "grub-mkrescue is not installed."
-log "[06/08] GRUB menu prepared for BIOS and UEFI."
+log "[06/08] GRUB menu prepared for BIOS and UEFI, with serial console support."
