@@ -8,7 +8,7 @@ on:
       - "**"
       - "!README.md"
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: pro-linux-trixie-build-${{ github.ref }}
   cancel-in-progress: true
@@ -37,3 +37,16 @@ jobs:
             output/*.sha256
           if-no-files-found: error
           retention-days: 14
+      - name: Publish GitHub Release
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0.${GITHUB_RUN_NUMBER}"
+          ISO_FILE=$(find output -maxdepth 1 -type f -name '*.iso' -print -quit)
+          SHA_FILE=$(find output -maxdepth 1 -type f -name '*.sha256' -print -quit)
+          test -n "$ISO_FILE"
+          test -n "$SHA_FILE"
+          gh release create "$TAG" "$ISO_FILE" "$SHA_FILE" \
+            --title "PRO LINUX 1.0 — Build ${GITHUB_RUN_NUMBER}" \
+            --notes "PRO LINUX based on Debian 13 (Trixie), AMD64. BIOS boot test passed in QEMU. This release contains the live ISO and its SHA256 checksum."
