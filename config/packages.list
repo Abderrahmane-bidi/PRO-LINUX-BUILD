@@ -40,3 +40,6 @@ fonts-dejavu
 fonts-noto-core
 pavucontrol
 ristretto
+
+# Graphical system installer (Calamares)
+calamares-settings-debian
