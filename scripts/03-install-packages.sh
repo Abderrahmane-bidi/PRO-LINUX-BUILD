@@ -14,8 +14,12 @@ mount_chroot
 trap unmount_chroot EXIT
 printf '%s\n' 'lightdm shared/default-x-display-manager select lightdm' \
   | chroot "$ROOTFS_DIR" debconf-set-selections
+if [[ "${ENABLE_WINE:-false}" == "true" ]]; then
+  log "Enabling i386 multiarch for 32-bit Windows application compatibility."
+  run_chroot dpkg --add-architecture i386
+fi
 run_chroot env DEBIAN_FRONTEND=noninteractive apt-get update
-log "[03/08] Installing ${#packages[@]} packages for PRO LINUX"
+log "[03/08] Installing ${#packages[@]} packages for $DISTRO_NAME"
 run_chroot env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${packages[@]}"
 run_chroot systemctl enable lightdm.service
 for locale_line in "en_US.UTF-8 UTF-8" "ar_DZ.UTF-8 UTF-8" "fr_FR.UTF-8 UTF-8"; do
