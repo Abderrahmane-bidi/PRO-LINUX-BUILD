@@ -57,3 +57,7 @@ Do not treat a successful ISO creation as proof that all hardware boots correctl
 
 - Main project: https://github.com/Abderrahmane-bidi/pro-linux
 - Build system: https://github.com/Abderrahmane-bidi/PRO-LINUX-BUILD
+
+## Graphical installer
+
+The live desktop includes a **Install PRO LINUX** launcher powered by Calamares. The installer provides language, keyboard, user and disk setup pages. Disk changes are not preselected; review the partition plan carefully and confirm before installation. The installer must pass BIOS/UEFI virtual-machine tests before a release is considered production-ready.
