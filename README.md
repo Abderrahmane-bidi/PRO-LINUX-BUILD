@@ -57,3 +57,15 @@ Do not treat a successful ISO creation as proof that all hardware boots correctl
 
 - Main project: https://github.com/Abderrahmane-bidi/pro-linux
 - Build system: https://github.com/Abderrahmane-bidi/PRO-LINUX-BUILD
+
+
+## Wine Edition (separate build branch)
+
+The `wine-edition` branch builds a second ISO independently of the standard edition:
+
+- ISO: `PRO-LINUX-Wine-1.0-trixie-amd64.iso`
+- Includes Wine, 64-bit and 32-bit compatibility libraries, Winetricks and supporting tools.
+- The live desktop includes a **Wine Configuration** launcher.
+- Windows application compatibility varies; not every `.exe` program or game will work.
+
+To build this edition, open **Actions → PRO LINUX Trixie ISO Build**, select the `wine-edition` branch, then run the workflow. Successful builds publish a release with a `wine-v1.0.*` tag. The `main` branch and its standard ISO configuration remain separate.
