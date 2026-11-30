@@ -45,5 +45,46 @@ cat > "$ROOTFS_DIR/etc/motd" <<'EOF'
 PRO LINUX — Power • Speed • Freedom
 Welcome to your PRO LINUX live session.
 EOF
+# Configure Calamares as the PRO LINUX graphical installer.
+if [[ -f "$ROOTFS_DIR/etc/calamares/settings.conf" ]]; then
+  sed -i 's/^branding: debian$/branding: default/' "$ROOTFS_DIR/etc/calamares/settings.conf"
+  # Keep the tested Debian Calamares module sequence, but require a final confirmation
+  # before any disk-writing installation jobs are executed.
+  if grep -q '^prompt-install:' "$ROOTFS_DIR/etc/calamares/settings.conf"; then
+    sed -i 's/^prompt-install:.*/prompt-install: true/' "$ROOTFS_DIR/etc/calamares/settings.conf"
+  else
+    printf '\nprompt-install: true\n' >> "$ROOTFS_DIR/etc/calamares/settings.conf"
+  fi
+  if [[ -f "$ROOTFS_DIR/etc/calamares/modules/partition.conf" ]]; then
+    if grep -q '^initialPartitioningChoice:' "$ROOTFS_DIR/etc/calamares/modules/partition.conf"; then
+      sed -i 's/^initialPartitioningChoice:.*/initialPartitioningChoice: none/' "$ROOTFS_DIR/etc/calamares/modules/partition.conf"
+    else
+      printf '\ninitialPartitioningChoice: none\n' >> "$ROOTFS_DIR/etc/calamares/modules/partition.conf"
+    fi
+  else
+    mkdir -p "$ROOTFS_DIR/etc/calamares/modules"
+    printf 'initialPartitioningChoice: none\n' > "$ROOTFS_DIR/etc/calamares/modules/partition.conf"
+  fi
+  rm -f "$ROOTFS_DIR/etc/xdg/autostart/calamares-desktop-icon.desktop"
+  rm -f "$ROOTFS_DIR/usr/share/applications/calamares-install-debian.desktop"
+  mkdir -p "$ROOTFS_DIR/usr/share/applications" "$ROOTFS_DIR/home/$LIVE_USER/Desktop"
+  cat > "$ROOTFS_DIR/usr/share/applications/pro-linux-installer.desktop" <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Install PRO LINUX
+Name[ar]=تثبيت PRO LINUX
+Name[fr]=Installer PRO LINUX
+Comment=Install PRO LINUX on your computer
+Comment[ar]=تثبيت نظام PRO LINUX على الحاسوب
+Exec=pkexec calamares
+Icon=system-software-install
+Terminal=false
+Categories=System;
+StartupNotify=true
+DESKTOP
+  cp "$ROOTFS_DIR/usr/share/applications/pro-linux-installer.desktop" "$ROOTFS_DIR/home/$LIVE_USER/Desktop/"
+  chroot "$ROOTFS_DIR" chown -R "$LIVE_USER:$LIVE_USER" "/home/$LIVE_USER/Desktop"
+  chmod 0755 "$ROOTFS_DIR/usr/share/applications/pro-linux-installer.desktop" "$ROOTFS_DIR/home/$LIVE_USER/Desktop/pro-linux-installer.desktop"
+fi
 log "[04/08] PRO LINUX identity, live user and XFCE login configured."
 log "Live account: $LIVE_USER (password configured in config/build.conf)"
