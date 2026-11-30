@@ -29,6 +29,14 @@ firefox-esr
 firmware-linux
 firmware-linux-nonfree
 
+# Wine compatibility for Windows applications (64-bit and 32-bit)
+wine
+wine64
+wine32
+winetricks
+cabextract
+fonts-wine
+
 # Everyday tools
 sudo
 nano
