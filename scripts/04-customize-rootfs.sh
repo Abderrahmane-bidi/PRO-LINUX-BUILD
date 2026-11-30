@@ -26,7 +26,7 @@ cat > "$ROOTFS_DIR/etc/sudoers.d/90-pro-linux-live" <<EOF
 $LIVE_USER ALL=(ALL:ALL) NOPASSWD: ALL
 EOF
 chmod 0440 "$ROOTFS_DIR/etc/sudoers.d/90-pro-linux-live"
-printf '%s\n' 'pro-linux' > "$ROOTFS_DIR/etc/hostname"
+printf '%s\n' "pro-linux" > "$ROOTFS_DIR/etc/hostname"
 cat > "$ROOTFS_DIR/etc/hosts" <<'EOF'
 127.0.0.1 localhost
 127.0.1.1 pro-linux
@@ -37,13 +37,27 @@ NAME="$DISTRO_NAME"
 VERSION="$DISTRO_VERSION"
 BASE="Debian GNU/Linux 13 ($DISTRO_CODENAME)"
 ARCHITECTURE="$ARCH"
+EDITION="Wine Edition"
 FOUNDER_AND_CREATOR="Abderrahmane Bidi"
 SLOGAN="Power • Speed • Freedom"
 EOF
-printf '%s\n' "PRO LINUX $DISTRO_VERSION" "Based on Debian GNU/Linux 13 $DISTRO_CODENAME" "Power • Speed • Freedom" > "$ROOTFS_DIR/etc/issue"
+printf '%s\n' "$DISTRO_NAME $DISTRO_VERSION" "Based on Debian GNU/Linux 13 $DISTRO_CODENAME" "Power • Speed • Freedom" > "$ROOTFS_DIR/etc/issue"
 cat > "$ROOTFS_DIR/etc/motd" <<'EOF'
-PRO LINUX — Power • Speed • Freedom
+PRO LINUX Wine Edition — Power • Speed • Freedom
+Windows application compatibility is provided by Wine.
 Welcome to your PRO LINUX live session.
 EOF
-log "[04/08] PRO LINUX identity, live user and XFCE login configured."
+mkdir -p "$ROOTFS_DIR/usr/share/applications"
+cat > "$ROOTFS_DIR/usr/share/applications/pro-linux-winecfg.desktop" <<'EOF'
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Wine Configuration
+Comment=Configure Windows application compatibility with Wine
+Exec=winecfg
+Icon=wine
+Terminal=false
+Categories=Settings;System;
+EOF
+log "[04/08] PRO LINUX Wine Edition identity, live user, XFCE and Wine launcher configured."
 log "Live account: $LIVE_USER (password configured in config/build.conf)"
