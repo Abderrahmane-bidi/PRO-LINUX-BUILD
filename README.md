@@ -35,21 +35,21 @@ On a Debian/Ubuntu AMD64 host with internet access and sufficient free disk spac
 **sudo bash build.sh**
 
 Generated files:
-- output/PRO-LINUX-1.0-trixie-amd64.iso
-- output/PRO-LINUX-1.0-trixie-amd64.iso.sha256
+- output/PRO-LINUX-<version>-trixie-amd64.iso
+- output/PRO-LINUX-<version>-trixie-amd64.iso.sha256
 - Timestamped logs in logs/
 
 ## GitHub Actions
 
-Open **Actions → PRO LINUX Trixie ISO Build → Run workflow**. The workflow uploads the ISO and SHA-256 file as an artifact after a successful build. Pushes to main also trigger a build when project files change.
+Open **Actions → PRO LINUX Trixie ISO Build → Run workflow**. The workflow builds on `main` and `development/pro-linux-1.1`. Each run uploads the ISO and SHA-256 file as a temporary test artifact. Development builds do not create public GitHub Releases; a release is published only after manual review and approval.
 
 ## Live session
 
-The initial live-session account is **pro** with password **live**. Change this before publishing a public image. The live account has passwordless sudo for the live environment.
+The live desktop signs in automatically as **pro**. The live-session password is **live**, and the live account has passwordless sudo for the live environment. The installed system's user and password are selected in the installer.
 
 ## Scope and verification
 
-This engine creates a Debian-based live ISO. It does **not** yet include a disk installer or a graphical installer such as Calamares. The current automated checks inspect the ISO structure, boot records and SquashFS; a full interactive BIOS/UEFI boot test in a virtual machine is still required before calling a release fully tested.
+This engine creates a Debian-based live ISO with XFCE and a Calamares graphical installer. Automated checks inspect the ISO structure, boot records and SquashFS, followed by a QEMU BIOS boot test. UEFI and interactive installation testing are still required before calling a release fully tested.
 
 Do not treat a successful ISO creation as proof that all hardware boots correctly. Test it in a virtual machine first, then on supported hardware.
 
@@ -60,4 +60,4 @@ Do not treat a successful ISO creation as proof that all hardware boots correctl
 
 ## Graphical installer
 
-The live desktop includes a **Install PRO LINUX** launcher powered by Calamares. The installer provides language, keyboard, user and disk setup pages. Disk changes are not preselected; review the partition plan carefully and confirm before installation. The installer must pass BIOS/UEFI virtual-machine tests before a release is considered production-ready.
+The live desktop includes an **Install PRO LINUX** launcher powered by Calamares. The installer uses the Debian module sequence with a dedicated PRO LINUX branding directory. It provides language, keyboard, user and disk setup pages. Review the partition plan carefully and confirm before installation. The installer must pass BIOS/UEFI virtual-machine tests before a release is considered production-ready.
