@@ -61,3 +61,10 @@ Do not treat a successful ISO creation as proof that all hardware boots correctl
 ## Graphical installer
 
 The live desktop includes an **Install PRO LINUX** launcher powered by Calamares. The installer uses the Debian module sequence with a dedicated PRO LINUX branding directory. It provides language, keyboard, user and disk setup pages. Review the partition plan carefully and confirm before installation. The installer must pass BIOS/UEFI virtual-machine tests before a release is considered production-ready.
+
+
+## PRO STORE
+
+PRO LINUX includes **PRO STORE**, a lightweight GTK application manager available from the XFCE applications menu. It provides a searchable catalogue of selected Debian packages, category filters, installed-state detection, and install/remove actions through `pkexec` and APT. Package operations are limited to the built-in catalogue; the store does not execute arbitrary commands or install third-party scripts.
+
+The initial catalogue includes Firefox ESR, VLC, LibreOffice Writer, GIMP, Audacity, Thunderbird, Transmission, and selected system utilities. An internet connection is required to install or remove applications.
