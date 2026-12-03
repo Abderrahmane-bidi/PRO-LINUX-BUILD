@@ -117,7 +117,6 @@ class ProStore(Gtk.Window):
         scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         self.listbox = Gtk.ListBox()
         self.listbox.set_selection_mode(Gtk.SelectionMode.NONE)
-        self.listbox.set_spacing(8)
         scroller.add(self.listbox)
         outer.pack_start(scroller, True, True, 0)
 
@@ -157,6 +156,7 @@ class ProStore(Gtk.Window):
                 continue
             installed = self.is_installed(package)
             row = Gtk.ListBoxRow()
+            row.set_margin_bottom(8)
             frame = Gtk.Frame()
             frame.set_shadow_type(Gtk.ShadowType.IN)
             box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
