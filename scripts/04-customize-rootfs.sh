@@ -128,5 +128,20 @@ DESKTOP
   chroot "$ROOTFS_DIR" chown -R "$LIVE_USER:$LIVE_USER" "/home/$LIVE_USER/Desktop"
   chmod 0755 "$ROOTFS_DIR/usr/share/applications/pro-linux-installer.desktop" "$ROOTFS_DIR/home/$LIVE_USER/Desktop/pro-linux-installer.desktop"
 fi
+# Install the lightweight PRO STORE application manager.
+PRO_STORE_SOURCE="$ROOT_DIR/apps/pro-store"
+PRO_STORE_TARGET="$ROOTFS_DIR/usr/share/pro-store"
+if [[ -f "$PRO_STORE_SOURCE/pro-store.py" && -f "$PRO_STORE_SOURCE/pro-store.desktop" ]]; then
+  mkdir -p "$PRO_STORE_TARGET" "$ROOTFS_DIR/usr/local/bin" "$ROOTFS_DIR/usr/share/applications"
+  install -m 0755 "$PRO_STORE_SOURCE/pro-store.py" "$PRO_STORE_TARGET/pro-store.py"
+  install -m 0644 "$PRO_STORE_SOURCE/pro-store.desktop" "$ROOTFS_DIR/usr/share/applications/pro-store.desktop"
+  cat > "$ROOTFS_DIR/usr/local/bin/pro-store" <<'PROSTORE'
+#!/usr/bin/env bash
+exec /usr/bin/python3 /usr/share/pro-store/pro-store.py "$@"
+PROSTORE
+  chmod 0755 "$ROOTFS_DIR/usr/local/bin/pro-store"
+else
+  die "PRO STORE source files are missing."
+fi
 log "[04/08] PRO LINUX identity, live user and XFCE login configured."
 log "Live account: $LIVE_USER (password configured in config/build.conf)"
