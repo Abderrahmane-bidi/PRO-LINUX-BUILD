@@ -1,17 +1,22 @@
-name: PRO LINUX Trixie ISO Build
+name: PRO LINUX ISO Build
+
 on:
   workflow_dispatch:
   push:
     branches:
       - main
+      - development/pro-linux-1.1
     paths:
       - "**"
       - "!README.md"
+
 permissions:
   contents: write
+
 concurrency:
-  group: pro-linux-trixie-build-${{ github.ref }}
+  group: pro-linux-iso-build-${{ github.ref }}
   cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -19,34 +24,42 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+
       - name: Build PRO LINUX
         run: sudo bash build.sh
+
       - name: Install QEMU for boot test
         run: |
           sudo apt-get update
           sudo apt-get install -y qemu-system-x86
+
       - name: Test ISO boot in QEMU (BIOS)
         run: sudo bash scripts/09-test-boot.sh
+
       - name: Upload ISO and checksum
         if: always() && hashFiles('output/*.iso') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: PRO-LINUX-Trixie-${{ github.run_number }}
+          name: PRO-LINUX-${{ github.ref_name }}-${{ github.run_number }}
           path: |
             output/*.iso
             output/*.sha256
           if-no-files-found: error
           retention-days: 14
-      - name: Publish GitHub Release
-        if: success()
+
+      # Development builds are artifacts only. Official releases are not
+      # published automatically from the 1.1 development branch.
+      - name: Publish stable GitHub Release
+        if: success() && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v1.0.${GITHUB_RUN_NUMBER}"
+          source config/build.conf
+          TAG="v${DISTRO_VERSION}.${GITHUB_RUN_NUMBER}"
           ISO_FILE=$(find output -maxdepth 1 -type f -name '*.iso' -print -quit)
           SHA_FILE=$(find output -maxdepth 1 -type f -name '*.sha256' -print -quit)
           test -n "$ISO_FILE"
           test -n "$SHA_FILE"
           gh release create "$TAG" "$ISO_FILE" "$SHA_FILE" \
-            --title "PRO LINUX 1.0 — Build ${GITHUB_RUN_NUMBER}" \
-            --notes "PRO LINUX based on Debian 13 (Trixie), AMD64. BIOS boot test passed in QEMU. This release contains the live ISO and its SHA256 checksum."
+            --title "PRO LINUX ${DISTRO_VERSION} — Build ${GITHUB_RUN_NUMBER}" \
+            --notes "PRO LINUX based on Debian 13 (Trixie), AMD64. Automated ISO structure and BIOS boot checks passed. Includes SHA256 checksum."
