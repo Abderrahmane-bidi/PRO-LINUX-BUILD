@@ -42,13 +42,39 @@ jobs:
       - name: Test ISO boot in QEMU (BIOS)
         run: sudo bash scripts/09-test-boot.sh
 
-      - name: Upload ISO and checksum
+      - name: Split ISO for independent verification
         if: always() && hashFiles('output/*.iso') != ''
+        run: |
+          ISO="$(find output -maxdepth 1 -type f -name '*.iso' -print -quit)"
+          mkdir -p output/iso-parts
+          split -b 400m -d -a 2 "$ISO" output/iso-parts/part-
+          test -s output/iso-parts/part-00
+          test -s output/iso-parts/part-01
+          ls -lh output/iso-parts/
+
+      - name: Upload ISO part 00
+        if: always() && hashFiles('output/iso-parts/part-00') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: PRO-LINUX-1.1-${{ github.run_number }}
-          path: |
-            output/*.iso
-            output/*.sha256
+          name: PRO-LINUX-1.1-${{ github.run_number }}-part-00
+          path: output/iso-parts/part-00
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload ISO part 01
+        if: always() && hashFiles('output/iso-parts/part-01') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: PRO-LINUX-1.1-${{ github.run_number }}-part-01
+          path: output/iso-parts/part-01
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload ISO checksum
+        if: always() && hashFiles('output/*.sha256') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: PRO-LINUX-1.1-${{ github.run_number }}-sha256
+          path: output/*.sha256
           if-no-files-found: error
           retention-days: 14
