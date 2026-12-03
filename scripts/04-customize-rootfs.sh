@@ -16,8 +16,11 @@ else
 fi
 printf '%s:%s\n' "$LIVE_USER" "$LIVE_PASSWORD" | chroot "$ROOTFS_DIR" chpasswd
 mkdir -p "$ROOTFS_DIR/etc/lightdm" "$ROOTFS_DIR/etc/sudoers.d"
-cat > "$ROOTFS_DIR/etc/lightdm/lightdm.conf" <<'EOF'
+cat > "$ROOTFS_DIR/etc/lightdm/lightdm.conf" <<EOF
 [Seat:*]
+autologin-user=$LIVE_USER
+autologin-user-timeout=0
+autologin-session=xfce
 greeter-session=lightdm-gtk-greeter
 user-session=xfce
 allow-guest=false
@@ -41,6 +44,25 @@ FOUNDER_AND_CREATOR="Abderrahmane Bidi"
 SLOGAN="Power • Speed • Freedom"
 EOF
 printf '%s\n' "PRO LINUX $DISTRO_VERSION" "Based on Debian GNU/Linux 13 $DISTRO_CODENAME" "Power • Speed • Freedom" > "$ROOTFS_DIR/etc/issue"
+# Set the system-wide OS identity used by Settings, About dialogs and applications.
+mkdir -p "$ROOTFS_DIR/usr/lib"
+cat > "$ROOTFS_DIR/usr/lib/os-release" <<EOF
+NAME="$DISTRO_NAME"
+PRETTY_NAME="$DISTRO_NAME $DISTRO_VERSION ($DISTRO_CODENAME)"
+VERSION="$DISTRO_VERSION ($DISTRO_CODENAME)"
+VERSION_ID="$DISTRO_VERSION"
+VERSION_CODENAME="trixie"
+ID="prolinux"
+ID_LIKE="debian"
+HOME_URL="https://abderrahmane-bidi.github.io/pro-linux/"
+SUPPORT_URL="https://github.com/Abderrahmane-bidi/pro-linux"
+BUG_REPORT_URL="https://github.com/Abderrahmane-bidi/PRO-LINUX-BUILD/issues"
+ANSI_COLOR="1;34"
+LOGO="debian-logo"
+EOF
+if [[ ! -L "$ROOTFS_DIR/etc/os-release" ]]; then
+  cp "$ROOTFS_DIR/usr/lib/os-release" "$ROOTFS_DIR/etc/os-release"
+fi
 cat > "$ROOTFS_DIR/etc/motd" <<'EOF'
 PRO LINUX — Power • Speed • Freedom
 Welcome to your PRO LINUX live session.
