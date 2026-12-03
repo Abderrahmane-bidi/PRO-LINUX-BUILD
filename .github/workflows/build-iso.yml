@@ -40,7 +40,7 @@ jobs:
         if: always() && hashFiles('output/*.iso') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: PRO-LINUX-${{ github.ref_name }}-${{ github.run_number }}
+          name: PRO-LINUX-1.1-${{ github.run_number }}
           path: |
             output/*.iso
             output/*.sha256
