@@ -47,7 +47,27 @@ Welcome to your PRO LINUX live session.
 EOF
 # Configure Calamares as the PRO LINUX graphical installer.
 if [[ -f "$ROOTFS_DIR/etc/calamares/settings.conf" ]]; then
-  sed -i 's/^branding: debian$/branding: default/' "$ROOTFS_DIR/etc/calamares/settings.conf"
+  # Create a dedicated PRO LINUX Calamares brand from Debian's packaged theme.
+  # Keep the known-good Debian module sequence; only replace the installer identity.
+  DEBIAN_BRANDING="$ROOTFS_DIR/usr/share/calamares/branding/debian"
+  PRO_BRANDING="$ROOTFS_DIR/usr/share/calamares/branding/pro-linux"
+  if [[ -d "$DEBIAN_BRANDING" && -f "$DEBIAN_BRANDING/branding.desc" ]]; then
+    rm -rf "$PRO_BRANDING"
+    cp -a "$DEBIAN_BRANDING" "$PRO_BRANDING"
+    BRANDING_DESC="$PRO_BRANDING/branding.desc"
+    sed -i -E \
+      -e 's/^( *productName:).*/\1 PRO LINUX/' \
+      -e 's/^( *shortProductName:).*/\1 PRO LINUX/' \
+      -e 's/^( *version:).*/\1 1.1/' \
+      -e 's/^( *shortVersion:).*/\1 1.1/' \
+      -e 's/^( *versionedName:).*/\1 PRO LINUX 1.1/' \
+      -e 's/^( *shortVersionedName:).*/\1 PRO LINUX 1.1/' \
+      -e 's/^( *bootloaderEntryName:).*/\1 PRO LINUX/' \
+      "$BRANDING_DESC"
+    sed -i 's/^branding: debian$/branding: pro-linux/' "$ROOTFS_DIR/etc/calamares/settings.conf"
+  else
+    log "WARNING: Debian Calamares branding files not found; retaining packaged branding."
+  fi
   # Keep the tested Debian Calamares module sequence, but require a final confirmation
   # before any disk-writing installation jobs are executed.
   if grep -q '^prompt-install:' "$ROOTFS_DIR/etc/calamares/settings.conf"; then
