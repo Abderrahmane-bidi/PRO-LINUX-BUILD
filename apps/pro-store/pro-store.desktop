@@ -1,0 +1,14 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=PRO Store
+Name[ar]=متجر PRO
+Name[fr]=PRO Store
+Comment=Install and manage applications on PRO LINUX
+Comment[ar]=تثبيت وإدارة التطبيقات في PRO LINUX
+Comment[fr]=Installer et gérer les applications sur PRO LINUX
+Exec=/usr/bin/pro-store
+Icon=system-software-install
+Terminal=false
+Categories=System;PackageManager;
+StartupNotify=true
