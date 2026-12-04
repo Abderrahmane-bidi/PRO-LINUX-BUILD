@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=PRO Terminal
+Name[ar]=طرفية PRO
+Name[fr]=Terminal PRO
+Comment=Open the PRO LINUX terminal launcher
+Exec=pro-terminal
+Icon=utilities-terminal
+Terminal=false
+Categories=System;TerminalEmulator;
+StartupNotify=true
