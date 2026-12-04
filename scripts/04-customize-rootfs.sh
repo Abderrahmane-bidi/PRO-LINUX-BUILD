@@ -86,5 +86,23 @@ DESKTOP
   chroot "$ROOTFS_DIR" chown -R "$LIVE_USER:$LIVE_USER" "/home/$LIVE_USER/Desktop"
   chmod 0755 "$ROOTFS_DIR/usr/share/applications/pro-linux-installer.desktop" "$ROOTFS_DIR/home/$LIVE_USER/Desktop/pro-linux-installer.desktop"
 fi
+# Install PRO Monitor, the lightweight GTK3 system monitor.
+mkdir -p "$ROOTFS_DIR/opt/pro-monitor" "$ROOTFS_DIR/usr/share/applications"
+install -m 0755 "$ROOT_DIR/apps/pro-monitor/pro-monitor.py" "$ROOTFS_DIR/opt/pro-monitor/pro-monitor.py"
+cat > "$ROOTFS_DIR/usr/share/applications/pro-monitor.desktop" <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=PRO Monitor
+Name[ar]=مراقب PRO
+Name[fr]=Moniteur PRO
+Comment=Monitor CPU, memory, storage and network activity
+Comment[ar]=مراقبة المعالج والذاكرة والتخزين والشبكة
+Exec=python3 /opt/pro-monitor/pro-monitor.py
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;Monitor;
+StartupNotify=true
+DESKTOP
+chmod 0644 "$ROOTFS_DIR/usr/share/applications/pro-monitor.desktop"
 log "[04/08] PRO LINUX identity, live user and XFCE login configured."
 log "Live account: $LIVE_USER (password configured in config/build.conf)"
