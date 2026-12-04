@@ -11,7 +11,7 @@ on:
       - "!README.md"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: pro-linux-iso-build-${{ github.ref }}
@@ -79,3 +79,27 @@ jobs:
           path: output/*.sha256
           if-no-files-found: error
           retention-days: 14
+
+      - name: Assemble and verify release ISO
+        if: success() && github.ref == 'refs/heads/development/pro-linux-1.1'
+        run: |
+          mkdir -p release
+          cat output/iso-parts/part-00 output/iso-parts/part-01 > release/PRO-LINUX-1.1-trixie-amd64.iso
+          EXPECTED="$(awk '{print $1}' output/*.sha256)"
+          ACTUAL="$(sha256sum release/PRO-LINUX-1.1-trixie-amd64.iso | awk '{print $1}')"
+          test "$EXPECTED" = "$ACTUAL"
+          cp output/*.sha256 release/PRO-LINUX-1.1-trixie-amd64.iso.sha256
+          ls -lh release/
+
+      - name: Publish verified PRO LINUX 1.1 prerelease
+        if: success() && github.ref == 'refs/heads/development/pro-linux-1.1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v1.1-build-${GITHUB_RUN_NUMBER}" \
+            release/PRO-LINUX-1.1-trixie-amd64.iso \
+            release/PRO-LINUX-1.1-trixie-amd64.iso.sha256 \
+            --title "PRO LINUX 1.1 - Build #${GITHUB_RUN_NUMBER}" \
+            --notes "Experimental prerelease of PRO LINUX 1.1 based on Debian 13 Trixie (AMD64). Build and PRO STORE GTK smoke tests passed; BIOS boot was tested in QEMU. Real-hardware installation and compatibility testing are still required." \
+            --target "$GITHUB_SHA" \
+            --prerelease
