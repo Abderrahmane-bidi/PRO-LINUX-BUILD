@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=PRO Memory
+Name[ar]=ذاكرة PRO
+Name[fr]=Mémoire PRO
+Comment=Monitor RAM and swap usage
+Exec=pro-memory
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;Monitor;
+StartupNotify=true
