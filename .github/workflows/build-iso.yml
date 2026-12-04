@@ -46,8 +46,9 @@ jobs:
         if: always() && hashFiles('output/*.iso') != ''
         run: |
           ISO="$(find output -maxdepth 1 -type f -name '*.iso' -print -quit)"
-          mkdir -p output/iso-parts
-          split -b 400m -d -a 2 "$ISO" output/iso-parts/part-
+          sudo mkdir -p output/iso-parts
+          sudo split -b 400m -d -a 2 "$ISO" output/iso-parts/part-
+          sudo chmod -R a+rX output/iso-parts
           test -s output/iso-parts/part-00
           test -s output/iso-parts/part-01
           ls -lh output/iso-parts/
