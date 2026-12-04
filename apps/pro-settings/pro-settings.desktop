@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=PRO Settings
+Name[ar]=إعدادات PRO
+Name[fr]=Paramètres PRO
+Comment=Personalize your PRO LINUX desktop
+Comment[ar]=تخصيص سطح مكتب PRO LINUX
+Exec=/usr/local/bin/pro-settings
+Icon=preferences-system
+Terminal=false
+Categories=Settings;DesktopSettings;
+StartupNotify=true
