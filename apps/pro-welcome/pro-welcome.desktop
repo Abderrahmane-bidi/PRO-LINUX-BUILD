@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=PRO Welcome
+Name[ar]=مرحباً بك في PRO LINUX
+Name[fr]=Bienvenue dans PRO LINUX
+Comment=Welcome and quick start for PRO LINUX
+Comment[ar]=الترحيب والبدء السريع في PRO LINUX
+Exec=/usr/local/bin/pro-welcome
+Icon=pro-linux
+Terminal=false
+Categories=System;
+StartupNotify=true
