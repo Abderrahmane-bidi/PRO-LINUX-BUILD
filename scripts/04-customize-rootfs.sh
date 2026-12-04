@@ -143,5 +143,23 @@ PROSTORE
 else
   die "PRO STORE source files are missing."
 fi
+# Install the three PRO desktop utilities.
+install_pro_app() {
+  local app="$1" executable="$2"
+  local source_dir="$ROOT_DIR/apps/$app"
+  local target_dir="$ROOTFS_DIR/usr/share/$app"
+  [[ -f "$source_dir/$executable.py" && -f "$source_dir/$executable.desktop" ]] || die "Missing $app application files."
+  mkdir -p "$target_dir" "$ROOTFS_DIR/usr/local/bin" "$ROOTFS_DIR/usr/share/applications"
+  install -m 0755 "$source_dir/$executable.py" "$target_dir/$executable.py"
+  install -m 0644 "$source_dir/$executable.desktop" "$ROOTFS_DIR/usr/share/applications/$executable.desktop"
+  cat > "$ROOTFS_DIR/usr/local/bin/$executable" <<EOF
+#!/usr/bin/env bash
+exec /usr/bin/python3 /usr/share/$app/$executable.py "\$@"
+EOF
+  chmod 0755 "$ROOTFS_DIR/usr/local/bin/$executable"
+}
+install_pro_app "pro-control-center" "pro-control-center"
+install_pro_app "pro-terminal" "pro-terminal"
+install_pro_app "pro-memory" "pro-memory"
 log "[04/08] PRO LINUX identity, live user and XFCE login configured."
 log "Live account: $LIVE_USER (password configured in config/build.conf)"
