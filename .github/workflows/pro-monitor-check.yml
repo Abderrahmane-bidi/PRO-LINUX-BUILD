@@ -1,0 +1,43 @@
+name: PRO Monitor checks
+
+on:
+  push:
+    paths:
+      - "apps/pro-monitor/**"
+      - ".github/workflows/pro-monitor-check.yml"
+  pull_request:
+    paths:
+      - "apps/pro-monitor/**"
+      - ".github/workflows/pro-monitor-check.yml"
+  workflow_dispatch:
+
+jobs:
+  gtk-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install GTK3 and runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3 python3-gi gir1.2-gtk-3.0 python3-psutil xvfb
+      - name: Compile Python source
+        run: /usr/bin/python3 -m py_compile apps/pro-monitor/pro-monitor.py
+      - name: Launch GTK application and refresh metrics
+        run: |
+          xvfb-run -a /usr/bin/python3 - <<'PY'
+          import importlib.util
+          import gi
+          gi.require_version("Gtk", "3.0")
+          from gi.repository import Gtk
+          spec = importlib.util.spec_from_file_location(
+              "pro_monitor", "apps/pro-monitor/pro-monitor.py"
+          )
+          module = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          Gtk.init([])
+          window = module.ProMonitor()
+          window.update_metrics()
+          window.destroy()
+          print("PRO Monitor GTK smoke test passed.")
+          PY
