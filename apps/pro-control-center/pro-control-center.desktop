@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=PRO Control Center
+Name[ar]=مركز تحكم PRO
+Name[fr]=Centre de contrôle PRO
+Comment=Manage PRO LINUX desktop settings
+Exec=pro-control-center
+Icon=preferences-system
+Terminal=false
+Categories=Settings;System;
+StartupNotify=true
