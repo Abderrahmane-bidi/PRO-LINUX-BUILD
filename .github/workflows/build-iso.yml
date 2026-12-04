@@ -37,6 +37,9 @@ jobs:
       - name: Test PRO desktop tools GTK interfaces
         run: xvfb-run -a /usr/bin/python3 tests/test-pro-tools.py
 
+      - name: Test PRO Welcome and Settings GTK interfaces
+        run: xvfb-run -a /usr/bin/python3 tests/test-pro-tools.py
+
       - name: Install QEMU for boot test
         run: |
           sudo apt-get update

@@ -161,5 +161,57 @@ EOF
 install_pro_app "pro-control-center" "pro-control-center"
 install_pro_app "pro-terminal" "pro-terminal"
 install_pro_app "pro-memory" "pro-memory"
-log "[04/08] PRO LINUX identity, live user and XFCE login configured."
+install_pro_app "pro-welcome" "pro-welcome"
+install_pro_app "pro-settings" "pro-settings"
+
+# Install the official PRO LINUX wallpaper and GTK theme.
+BRANDING_SOURCE="$ROOT_DIR/assets/branding"
+install -d "$ROOTFS_DIR/usr/share/backgrounds/pro-linux" "$ROOTFS_DIR/usr/share/icons/hicolor/scalable/apps"
+install -m 0644 "$BRANDING_SOURCE/pro-linux-wallpaper.svg" "$ROOTFS_DIR/usr/share/backgrounds/pro-linux/pro-linux-wallpaper.svg"
+install -m 0644 "$BRANDING_SOURCE/pro-linux-icon.svg" "$ROOTFS_DIR/usr/share/icons/hicolor/scalable/apps/pro-linux.svg"
+install -d "$ROOTFS_DIR/usr/share/themes/PRO-LINUX"
+cp -a "$BRANDING_SOURCE/theme/." "$ROOTFS_DIR/usr/share/themes/PRO-LINUX/"
+# Default XFCE appearance for the live user and newly created users.
+for HOME_DIR in "$ROOTFS_DIR/etc/skel" "$ROOTFS_DIR/home/$LIVE_USER"; do
+  install -d "$HOME_DIR/.config/xfce4/xfconf/xfce-perchannel-xml"
+  cat > "$HOME_DIR/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml" <<'XSETTINGS'
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xsettings" version="1.0">
+  <property name="Net" type="empty">
+    <property name="ThemeName" type="string" value="PRO-LINUX"/>
+    <property name="IconThemeName" type="string" value="hicolor"/>
+  </property>
+</channel>
+XSETTINGS
+  cat > "$HOME_DIR/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml" <<'DESKTOPCFG'
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-desktop" version="1.0">
+  <property name="backdrop" type="empty">
+    <property name="screen0" type="empty">
+      <property name="monitor0" type="empty">
+        <property name="workspace0" type="empty">
+          <property name="last-image" type="string" value="/usr/share/backgrounds/pro-linux/pro-linux-wallpaper.svg"/>
+          <property name="image-style" type="int" value="5"/>
+        </property>
+      </property>
+    </property>
+  </property>
+</channel>
+DESKTOPCFG
+done
+chroot "$ROOTFS_DIR" chown -R "$LIVE_USER:$LIVE_USER" "/home/$LIVE_USER/.config"
+# Show the welcome guide once for each user's first XFCE login.
+install -d "$ROOTFS_DIR/etc/xdg/autostart"
+cat > "$ROOTFS_DIR/etc/xdg/autostart/pro-welcome.desktop" <<'WELCOME'
+[Desktop Entry]
+Type=Application
+Name=PRO Welcome
+Name[ar]=مرحباً بك في PRO LINUX
+Name[fr]=Bienvenue dans PRO LINUX
+Exec=/usr/local/bin/pro-welcome --first-run
+OnlyShowIn=XFCE;
+Terminal=false
+X-GNOME-Autostart-enabled=true
+WELCOME
+log "[04/08] PRO LINUX identity, live user, welcome apps and branded XFCE desktop configured."
 log "Live account: $LIVE_USER (password configured in config/build.conf)"

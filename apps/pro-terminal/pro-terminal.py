@@ -2,6 +2,7 @@
 """PRO TERMINAL - branded launcher for the XFCE terminal."""
 import shutil
 import subprocess
+import shlex
 import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
@@ -52,7 +53,7 @@ class ProTerminal(Gtk.Window):
             return
         command = [terminal]
         if args:
-            command += ["--command", " ".join(subprocess.list2cmdline([part]) for part in args)]
+            command += ["--command", shlex.join(args)]
         try:
             subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             self.status.set_text("Terminal launched.")

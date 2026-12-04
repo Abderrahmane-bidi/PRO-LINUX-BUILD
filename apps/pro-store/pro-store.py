@@ -69,6 +69,10 @@ APPS = [
     ("gnome-disk-utility","Disks","إدارة الأقراص","Manage disks","system","💽"),
     ("htop","htop","مراقبة موارد النظام","System resource monitor","system","▤"),
     ("ristretto","Ristretto","عارض الصور","Image viewer","graphics","🖼"),
+    ("mousepad","Mousepad","محرر نصوص خفيف","Lightweight text editor","office","📝"),
+    ("file-roller","Archive Manager","إدارة الملفات المضغوطة","Archive manager","system","🗜"),
+    ("galculator","Galculator","آلة حاسبة علمية","Scientific calculator","system","🧮"),
+    ("simple-scan","Document Scanner","مسح المستندات ضوئياً","Scan documents","system","📄"),
 ]
 
 class ProStore(Gtk.Window):

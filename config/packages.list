@@ -32,6 +32,7 @@ firmware-linux-nonfree
 # Everyday tools
 sudo
 nano
+htop
 wget
 curl
 git
