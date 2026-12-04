@@ -34,10 +34,7 @@ jobs:
           sudo apt-get install -y python3-gi gir1.2-gtk-3.0 xvfb
           xvfb-run -a /usr/bin/python3 tests/test-pro-store.py
 
-      - name: Test PRO desktop tools GTK interfaces
-        run: xvfb-run -a /usr/bin/python3 tests/test-pro-tools.py
-
-      - name: Test PRO Welcome and Settings GTK interfaces
+      - name: Test PRO desktop tools GTK interfaces (Control Center, Terminal, Memory, Welcome and Settings)
         run: xvfb-run -a /usr/bin/python3 tests/test-pro-tools.py
 
       - name: Install QEMU for boot test
