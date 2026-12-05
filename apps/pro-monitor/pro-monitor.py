@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """PRO Monitor — lightweight GTK3 system monitor for PRO LINUX."""
-import os
-import shutil
+import platform
+import socket
 import time
 
 import gi
@@ -85,7 +85,9 @@ class ProMonitor(Gtk.Window):
         header.get_style_context().add_class("header")
         title = Gtk.Label(label="PRO Monitor", xalign=0)
         title.get_style_context().add_class("title")
-        subtitle = Gtk.Label(label="System performance at a glance  •  PRO LINUX", xalign=0)
+        host = socket.gethostname()
+        kernel = platform.release()
+        subtitle = Gtk.Label(label=f"System performance at a glance  •  {host}  •  Linux {kernel}", xalign=0)
         subtitle.get_style_context().add_class("subtitle")
         header.pack_start(title, False, False, 0)
         header.pack_start(subtitle, False, False, 0)
@@ -162,7 +164,12 @@ class ProMonitor(Gtk.Window):
                 f"↓ {fmt_bytes(down)}/s", min(peak / (10 * 1024 * 1024), 1),
                 f"↑ {fmt_bytes(up)}/s  •  totals: ↓ {fmt_bytes(net.bytes_recv)} / ↑ {fmt_bytes(net.bytes_sent)}"
             )
-            self.status.set_text("Live system data  •  refreshed just now")
+            uptime_seconds = max(0, int(time.time() - psutil.boot_time()))
+            days, remainder = divmod(uptime_seconds, 86400)
+            hours, remainder = divmod(remainder, 3600)
+            minutes, _ = divmod(remainder, 60)
+            uptime = f"{days}d {hours}h {minutes}m" if days else f"{hours}h {minutes}m"
+            self.status.set_text(f"Uptime: {uptime}  •  Live data refreshed just now")
         except (OSError, PermissionError) as exc:
             self.status.set_text(f"Unable to read some system metrics: {exc}")
         return True
