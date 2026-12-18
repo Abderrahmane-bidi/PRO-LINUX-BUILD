@@ -137,3 +137,31 @@ This is an integrity/consistency check only. The output explicitly reports
 Use `verify-signature` with a public key provisioned independently when
 checking a detached minisign signature; never trust a key fetched beside the
 index automatically.
+
+
+### Verify a signed repository and optionally reject rollback
+
+The local PPM command checks the detached signature before checking repository
+contents. The public key must be trusted and provisioned independently:
+
+```sh
+python3 tools/ppm.py verify-signed-repository ./dist/pro-repository \
+  --public-key /path/to/trusted-repository.pub
+```
+
+To remember the highest accepted sequence on this device, add a local state
+file path:
+
+```sh
+python3 tools/ppm.py verify-signed-repository ./dist/pro-repository \
+  --public-key /path/to/trusted-repository.pub \
+  --state-file ~/.local/state/pro-linux/repository-trust.json
+```
+
+When enabled, PPM accepts only a strictly newer sequence for the same
+repository identifier and atomically updates the state file after successful
+signature and content verification. Without this option, rollback protection
+is off. Protect the state file: deleting or restoring an older copy resets
+the local remembered sequence. This prototype does not provide hardware-backed
+monotonic storage or a remote transparency service. It remains verification
+only; it does not install or execute packages.
