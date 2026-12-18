@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -332,6 +333,45 @@ class PPMTests(unittest.TestCase):
         result = self.run_signed_repository_check(1)
         self.assertEqual(result.returncode, 2)
         self.assertIn("signature verification failed", result.stderr)
+
+
+    @unittest.skipUnless(shutil.which("minisign"), "minisign is not installed")
+    def test_real_minisign_signature_verification(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        from pro_pack import build_package
+        from pro_repo import build_repository
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source"
+            source.mkdir()
+            (source / "app.txt").write_text("real crypto test", encoding="utf-8")
+            incoming = root / "incoming"
+            incoming.mkdir()
+            build_package(source, incoming / "demo.pro", "pro-demo", "1.0.0",
+                          "all", "Demo", "MIT")
+            repository = root / "repository"
+            build_repository(incoming, repository, "PRO Minisign Test", 1)
+            secret = root / "test.key"
+            public = root / "test.pub"
+            signature = repository / "metadata" / "index.json.minisig"
+            generated = subprocess.run(
+                ["minisign", "-G", "-s", str(secret), "-p", str(public), "-W"],
+                text=True, capture_output=True, check=False,
+            )
+            self.assertEqual(generated.returncode, 0, generated.stderr)
+            signed = subprocess.run(
+                ["minisign", "-S", "-s", str(secret), "-m",
+                 str(repository / "metadata" / "index.json"), "-x", str(signature)],
+                text=True, capture_output=True, check=False,
+            )
+            self.assertEqual(signed.returncode, 0, signed.stderr)
+            result = subprocess.run(
+                [sys.executable, str(PPM), "verify-signed-repository",
+                 str(repository), "--public-key", str(public)],
+                text=True, capture_output=True, check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn('"signed": true', result.stdout)
 
 if __name__ == "__main__":
     unittest.main()
