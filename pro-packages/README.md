@@ -55,3 +55,25 @@ python3 tools/pro_pack.py ./my-app ./dist/my-app-1.0.0-all.pro \
 The builder prints the archive size and SHA-256 digest. This is a prototype
 container format, not yet a production package/install format. Do not install
 or execute its contents. Tests live in `tests/test_pro_pack.py`.
+
+
+## Verify a built .pro archive
+
+Use the read-only verifier before considering a package for review:
+
+```sh
+python3 tools/pro_verify.py ./dist/my-app-1.0.0-all.pro
+```
+
+The verifier checks the archive structure, manifest fields, duplicate and unsafe
+paths, symbolic links, a 512 MiB uncompressed-size ceiling, and each payload
+file's declared size and SHA-256. It does not extract files or execute package
+content. A successful result proves internal consistency only; it does not
+prove publisher identity or package safety. Authenticity still requires a
+separately trusted signature and key-management process.
+
+Run all packaging and PPM tests with:
+
+```sh
+python3 -m unittest discover -s tests -v
+```
