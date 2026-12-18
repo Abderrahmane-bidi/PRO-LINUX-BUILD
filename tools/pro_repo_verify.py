@@ -9,7 +9,7 @@ SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 VERSION_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.+_-]{0,63}$")
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9+.-]{0,63}$")
 
-def verify_repository(root: Path) -> dict:
+def verify_repository(root: Path, target_arch: str | None = None) -> dict:
     root = Path(root)
     if root.is_symlink() or not root.is_dir():
         raise ValueError("repository root is missing, not a directory, or is a symlink")
@@ -88,7 +88,7 @@ def main():
     parser.add_argument("repository_dir", type=Path)
     args = parser.parse_args()
     try:
-        result = verify_repository(args.repository_dir)
+        result = verify_repository(args.repository_dir, args.architecture)
     except (OSError, ValueError) as exc:
         print(f"pro-repo-verify: error: {exc}", file=sys.stderr)
         return 2
