@@ -1,4 +1,4 @@
-name: PRO LINUX ISO Build
+name: PRO LINUX 1.2 Gold ISO Build
 
 on:
   workflow_dispatch:
@@ -60,7 +60,7 @@ jobs:
         if: always() && hashFiles('output/iso-parts/part-00') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: PRO-LINUX-1.1-${{ github.run_number }}-part-00
+          name: PRO-LINUX-1.2-${{ github.run_number }}-part-00
           path: output/iso-parts/part-00
           if-no-files-found: error
           retention-days: 14
@@ -69,7 +69,7 @@ jobs:
         if: always() && hashFiles('output/iso-parts/part-01') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: PRO-LINUX-1.1-${{ github.run_number }}-part-01
+          name: PRO-LINUX-1.2-${{ github.run_number }}-part-01
           path: output/iso-parts/part-01
           if-no-files-found: error
           retention-days: 14
@@ -78,7 +78,7 @@ jobs:
         if: always() && hashFiles('output/*.sha256') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: PRO-LINUX-1.1-${{ github.run_number }}-sha256
+          name: PRO-LINUX-1.2-${{ github.run_number }}-sha256
           path: output/*.sha256
           if-no-files-found: error
           retention-days: 14
@@ -87,22 +87,22 @@ jobs:
         if: success() && github.ref == 'refs/heads/development/pro-linux-1.1'
         run: |
           mkdir -p release
-          cat output/iso-parts/part-00 output/iso-parts/part-01 > release/PRO-LINUX-1.1-trixie-amd64.iso
+          cat output/iso-parts/part-00 output/iso-parts/part-01 > release/PRO-LINUX-1.2-trixie-amd64.iso
           EXPECTED="$(awk '{print $1}' output/*.sha256)"
-          ACTUAL="$(sha256sum release/PRO-LINUX-1.1-trixie-amd64.iso | awk '{print $1}')"
+          ACTUAL="$(sha256sum release/PRO-LINUX-1.2-trixie-amd64.iso | awk '{print $1}')"
           test "$EXPECTED" = "$ACTUAL"
-          cp output/*.sha256 release/PRO-LINUX-1.1-trixie-amd64.iso.sha256
+          cp output/*.sha256 release/PRO-LINUX-1.2-trixie-amd64.iso.sha256
           ls -lh release/
 
-      - name: Publish verified PRO LINUX 1.1 prerelease
+      - name: Publish verified PRO LINUX 1.2 GOLD prerelease
         if: success() && github.ref == 'refs/heads/development/pro-linux-1.1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "v1.1-build-${GITHUB_RUN_NUMBER}" \
-            release/PRO-LINUX-1.1-trixie-amd64.iso \
-            release/PRO-LINUX-1.1-trixie-amd64.iso.sha256 \
-            --title "PRO LINUX 1.1 - Build #${GITHUB_RUN_NUMBER}" \
-            --notes "Experimental prerelease of PRO LINUX 1.1 based on Debian 13 Trixie (AMD64). Build and PRO STORE GTK smoke tests passed; BIOS boot was tested in QEMU. Real-hardware installation and compatibility testing are still required." \
+            release/PRO-LINUX-1.2-trixie-amd64.iso \
+            release/PRO-LINUX-1.2-trixie-amd64.iso.sha256 \
+            --title "PRO LINUX 1.2 GOLD - Build #${GITHUB_RUN_NUMBER}" \
+            --notes "Experimental prerelease of PRO LINUX 1.2 Gold Edition based on Debian 13 Trixie (AMD64). Build and PRO STORE GTK smoke tests passed; BIOS boot was tested in QEMU. Real-hardware installation and compatibility testing are still required." \
             --target "$GITHUB_SHA" \
             --prerelease
