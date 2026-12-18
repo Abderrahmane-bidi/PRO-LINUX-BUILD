@@ -25,11 +25,14 @@ def build_repository(packages_dir: Path, output_dir: Path, repository: str, sequ
             raise ValueError(f"package must be a regular file: {package.name}")
         result = verify_package(str(package))
         name = result["name"]
+        version = result["version"]
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.+_-]{0,63}", version):
+            raise ValueError(f"unsafe package version for repository path: {version!r}")
         if name in seen:
             raise ValueError(f"duplicate package name: {name}")
         seen.add(name)
         data = package.read_bytes()
-        rel = Path("packages") / name / result["version"] / package.name
+        rel = Path("packages") / name / version / package.name
         records.append((package, rel, {
             "name": name, "version": result["version"],
             "architecture": result["architecture"],
