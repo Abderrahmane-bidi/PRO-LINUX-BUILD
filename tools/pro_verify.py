@@ -19,20 +19,21 @@ def verify_package(path):
             raise ValueError("package contains too many entries")
         if len(names) != len(set(names)):
             raise ValueError("duplicate archive entries are not allowed")
-        if "manifest.json" not in names:
-            raise ValueError("manifest.json is missing")
         total = 0
         for item in infos:
             if not safe_member(item.filename):
                 raise ValueError(f"unsafe archive path: {item.filename}")
             mode = item.external_attr >> 16
-            if stat.S_ISLNK(mode):
+            file_type = stat.S_IFMT(mode)
+            if file_type == stat.S_IFLNK:
                 raise ValueError(f"symbolic links are not allowed: {item.filename}")
-            if mode and not (stat.S_ISREG(mode) or stat.S_ISDIR(mode)):
+            if file_type and file_type not in {stat.S_IFREG, stat.S_IFDIR}:
                 raise ValueError(f"unsupported archive entry type: {item.filename}")
             total += item.file_size
             if total > MAX_TOTAL_SIZE:
                 raise ValueError("package exceeds maximum uncompressed size")
+        if "manifest.json" not in names:
+            raise ValueError("manifest.json is missing")
         try:
             manifest = json.loads(archive.read("manifest.json"))
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
