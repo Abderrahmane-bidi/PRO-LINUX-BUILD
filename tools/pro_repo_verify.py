@@ -10,8 +10,14 @@ VERSION_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.+_-]{0,63}$")
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9+.-]{0,63}$")
 
 def verify_repository(root: Path) -> dict:
+    root = Path(root)
+    if root.is_symlink() or not root.is_dir():
+        raise ValueError("repository root is missing, not a directory, or is a symlink")
     root = root.resolve()
-    index_path = root / "metadata" / "index.json"
+    metadata_dir = root / "metadata"
+    if metadata_dir.is_symlink() or not metadata_dir.is_dir():
+        raise ValueError("metadata directory is missing or is a symlink")
+    index_path = metadata_dir / "index.json"
     if not index_path.is_file() or index_path.is_symlink():
         raise ValueError("metadata/index.json is missing or not a regular file")
     try:
@@ -54,7 +60,12 @@ def verify_repository(root: Path) -> dict:
         if root not in target.parents:
             raise ValueError(f"package path escapes repository for {name}")
         candidate = root / Path(*rel.parts)
-        if candidate.is_symlink() or not candidate.is_file():
+        current = root
+        for part in rel.parts:
+            current = current / part
+            if current.is_symlink():
+                raise ValueError(f"symlink path component is not allowed: {filename}")
+        if not candidate.is_file():
             raise ValueError(f"package file missing or not regular: {filename}")
         size, digest = record.get("size"), record.get("sha256")
         if not isinstance(size, int) or isinstance(size, bool) or size <= 0:
