@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PRO Package Manager prototype: inspect metadata and verify local file hashes.
+"""PRO Package Manager prototype: inspect metadata and verify local integrity.
 
 No package installation, removal, download, or payload execution is supported.
 """
@@ -9,6 +9,8 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -56,6 +58,27 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def verify_signature(index: Path, signature: Path, public_key: Path) -> tuple[bool, str]:
+    """Verify detached minisign signature against a locally trusted public key file."""
+    for label, path in (("index", index), ("signature", signature), ("public key", public_key)):
+        if not path.is_file():
+            return False, f"{label} file does not exist or is not a regular file: {path}"
+    executable = shutil.which("minisign")
+    if executable is None:
+        return False, "minisign is not installed; install it from your trusted OS repository"
+    try:
+        result = subprocess.run(
+            [executable, "-Vm", str(index), "-x", str(signature), "-p", str(public_key)],
+            capture_output=True, text=True, check=False, timeout=30,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return False, f"could not run minisign: {exc}"
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout).strip()
+        return False, detail or "signature verification failed"
+    return True, (result.stdout or "Signature verified.").strip()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         prog="ppm", description="PRO Package Manager — safe metadata prototype"
@@ -74,8 +97,21 @@ def main() -> int:
     )
     check.add_argument("name")
     check.add_argument("path", type=Path)
+    signature = sub.add_parser(
+        "verify-signature", help="verify a detached minisign signature using a trusted local public key"
+    )
+    signature.add_argument("index", type=Path)
+    signature.add_argument("signature", type=Path)
+    signature.add_argument("--public-key", required=True, type=Path,
+                           help="trusted public key file provisioned independently")
 
     args = parser.parse_args()
+
+    if args.command == "verify-signature":
+        ok, message = verify_signature(args.index, args.signature, args.public_key)
+        print(message, file=sys.stdout if ok else sys.stderr)
+        return 0 if ok else 2
+
     try:
         catalog = load_catalog(Path(args.catalog))
     except ValueError as exc:
