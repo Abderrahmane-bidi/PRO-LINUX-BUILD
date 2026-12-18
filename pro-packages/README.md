@@ -92,3 +92,19 @@ This checks the archive manifest and payload digests, then compares package
 name, version, architecture, and any catalog size/digest fields. It remains a
 read-only integrity check: it does not authenticate an unsigned catalog and
 does not install or execute the package.
+
+
+## Build an unsigned local repository staging tree
+
+Place verified `.pro` archives in one input directory, then run:
+
+```sh
+python3 tools/pro_repo.py ./dist/packages ./dist/pro-repository --repository "PRO Experimental" --sequence 1
+```
+
+The tool verifies each archive, rejects duplicate package names, copies the
+immutable package files into a repository layout, and writes
+`metadata/index.json` with exact sizes and SHA-256 digests. The output directory
+must not already exist. This is local staging only: it does not upload, publish,
+sign, install, or execute anything. The generated index is unsigned and must
+not be treated as a trusted production repository.
