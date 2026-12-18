@@ -20,3 +20,5 @@ jobs:
           python-version: "3.12"
       - name: Run PPM tests
         run: python3 -m unittest discover -s tests -v
+      - name: Validate example package catalog
+        run: python3 tools/ppm.py --catalog pro-packages/catalog.json verify
