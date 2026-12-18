@@ -21,6 +21,15 @@ class PPMTests(unittest.TestCase):
                 text=True, capture_output=True, check=False,
             )
 
+    def test_repository_sample_catalog_validates(self):
+        result = subprocess.run(
+            [sys.executable, str(PPM), "--catalog",
+             str(ROOT / "pro-packages" / "catalog.json"), "verify"],
+            text=True, capture_output=True, check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("2 package(s)", result.stdout)
+
     def test_list_shows_catalog_package(self):
         result = self.run_ppm({
             "format": 1,
