@@ -56,15 +56,15 @@ def verify_repository(root: Path) -> dict:
             raise ValueError(f"unsafe filename for {name}")
         if not filename.startswith(f"packages/{name}/{version}/"):
             raise ValueError(f"package path does not match identity for {name}")
-        target = (root / Path(*rel.parts)).resolve()
-        if root not in target.parents:
-            raise ValueError(f"package path escapes repository for {name}")
         candidate = root / Path(*rel.parts)
         current = root
         for part in rel.parts:
             current = current / part
             if current.is_symlink():
                 raise ValueError(f"symlink path component is not allowed: {filename}")
+        target = candidate.resolve()
+        if root not in target.parents:
+            raise ValueError(f"package path escapes repository for {name}")
         if not candidate.is_file():
             raise ValueError(f"package file missing or not regular: {filename}")
         size, digest = record.get("size"), record.get("sha256")
