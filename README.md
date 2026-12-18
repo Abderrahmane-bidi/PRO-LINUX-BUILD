@@ -4,6 +4,8 @@ Official build framework for **PRO LINUX**.
 
 **PRO LINUX — Power • Speed • Freedom**
 
+Current development line: **PRO LINUX 1.2 Gold Edition** (temporary gold visual identity; Debian 13 Trixie, XFCE, AMD64).
+
 ## Base system
 
 - **Distribution:** Debian GNU/Linux 13 (Trixie), current stable
@@ -41,7 +43,7 @@ Generated files:
 
 ## GitHub Actions
 
-Open **Actions → PRO LINUX Trixie ISO Build → Run workflow**. The workflow builds on `main` and `development/pro-linux-1.1`. Each run uploads the ISO and SHA-256 file as a temporary test artifact. Development builds do not create public GitHub Releases; a release is published only after manual review and approval.
+Open **Actions → PRO LINUX Trixie ISO Build → Run workflow**. The workflow builds on `main` and `development/pro-linux-1.1 (PRO LINUX 1.2 Gold Edition)`. Each run uploads the ISO and SHA-256 file as a temporary test artifact. Development builds do not create public GitHub Releases; a release is published only after manual review and approval.
 
 ## Live session
 
