@@ -109,8 +109,8 @@ def sha256_file(path: Path) -> str:
 def verify_signature(index: Path, signature: Path, public_key: Path) -> tuple[bool, str]:
     """Verify detached minisign signature against a locally trusted public key file."""
     for label, path in (("index", index), ("signature", signature), ("public key", public_key)):
-        if not path.is_file():
-            return False, f"{label} file does not exist or is not a regular file: {path}"
+        if path.is_symlink() or not path.is_file():
+            return False, f"{label} file does not exist or is not a regular non-symlink file: {path}"
     executable = shutil.which("minisign")
     if executable is None:
         return False, "minisign is not installed; install it from your trusted OS repository"
@@ -161,8 +161,35 @@ def main() -> int:
     signature.add_argument("signature", type=Path)
     signature.add_argument("--public-key", required=True, type=Path,
                            help="trusted public key file provisioned independently")
+    signed_repository = sub.add_parser(
+        "verify-signed-repository",
+        help="verify repository index signature with a trusted local public key, then verify repository contents",
+    )
+    signed_repository.add_argument("path", type=Path, help="local repository directory")
+    signed_repository.add_argument("--signature", type=Path,
+                                   help="detached signature (default: PATH/metadata/index.json.minisig)")
+    signed_repository.add_argument("--public-key", required=True, type=Path,
+                                   help="trusted public key provisioned independently")
 
     args = parser.parse_args()
+
+    if args.command == "verify-signed-repository":
+        root = args.path
+        index_path = root / "metadata" / "index.json"
+        signature_path = args.signature or (root / "metadata" / "index.json.minisig")
+        ok, message = verify_signature(index_path, signature_path, args.public_key)
+        if not ok:
+            print(f"ppm: signature verification failed: {message}", file=sys.stderr)
+            return 2
+        try:
+            result = verify_repository(root)
+        except (OSError, ValueError) as exc:
+            print(f"ppm: repository verification failed after signature check: {exc}", file=sys.stderr)
+            return 2
+        result["signed"] = True
+        result["signature"] = "verified with independently supplied public key"
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
 
     if args.command == "verify-repository":
         try:
