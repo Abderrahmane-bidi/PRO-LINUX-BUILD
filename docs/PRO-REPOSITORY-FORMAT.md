@@ -1,6 +1,6 @@
 # PRO Repository Format — Design Draft
 
-**Status:** design proposal only. No production repository or trusted signing key exists yet.
+**Status:** experimental design only. No production repository or trusted signing key exists yet.
 
 ## 1. Repository layout
 
@@ -21,18 +21,23 @@ requires a new version and a new digest.
 
 ## 2. Index fields
 
-Each package record should contain:
+The draft index uses `format: 1`, a repository identifier, an optional monotonic
+`sequence`, an optional ISO-8601 `generated_at` timestamp, and a `packages` list.
+Each package record supports:
 - `name`: lowercase package identifier
-- `version`: package version
+- `version`: non-empty package version
 - `architecture`: `amd64`, `arm64`, or `all`
-- `filename`: relative path below the repository package directory
-- `size`: exact payload size in bytes
+- `filename`: safe relative POSIX path below the repository package directory
+- `size`: exact positive payload size in bytes
 - `sha256`: lowercase SHA-256 digest of the complete payload
-- `depends`: explicit dependency constraints
+- `depends`: list of non-empty dependency declarations
 - `description` and `license`
 
-The index itself should include a format version, repository identifier,
-generation time, and monotonically increasing release sequence.
+The JSON Schema is at `pro-packages/pro-package-index.schema.json`.
+The PPM validator additionally rejects absolute paths, parent-directory
+segments, backslashes, duplicate package names, invalid sizes, and malformed
+digests. When `filename` is supplied, both `size` and a non-null `sha256`
+are mandatory.
 
 ## 3. Signature and trust model
 
@@ -58,16 +63,16 @@ A future client must:
 6. Install only after a separately reviewed transaction, dependency, rollback,
    and privilege model is implemented.
 
-A checksum alone detects accidental or malicious payload changes only when the
-expected checksum is already trusted. It does not authenticate an unsigned
-index.
+A checksum alone detects payload changes only when the expected checksum is
+already trusted. It does not authenticate an unsigned index.
 
 ## 5. Current prototype boundary
 
-The current PPM supports local catalog inspection and SHA-256 comparison for a
-local file. It does not fetch repositories, verify signatures, install or
-remove packages, execute package scripts, or replace APT/dpkg. The sample
-catalog in this repository is not signed and is not a production source.
+The current PPM supports local catalog inspection, structural validation,
+SHA-256 comparison for a local file, and detached minisign verification using
+a public key supplied independently by the operator. It does not fetch
+repositories, install or remove packages, execute package scripts, or replace
+APT/dpkg. The sample catalog is not signed and is not a production source.
 
 ## 6. Release gate
 
