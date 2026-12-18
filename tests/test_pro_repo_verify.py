@@ -60,6 +60,7 @@ class PRORepositoryVerifyTests(unittest.TestCase):
             outside=root/"external-version"
             outside.mkdir()
             (outside/package.name).write_bytes(package.read_bytes())
+            package.unlink()
             version_dir.rmdir()
             version_dir.symlink_to(outside, target_is_directory=True)
             with self.assertRaisesRegex(ValueError,"symlink path component"):
