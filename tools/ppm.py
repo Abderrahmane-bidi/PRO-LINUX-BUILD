@@ -12,10 +12,22 @@ import re
 import shutil
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9+.-]{0,63}$")
 ARCHES = {"amd64", "arm64", "all"}
+SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _valid_relative_filename(value: object) -> bool:
+    if not isinstance(value, str) or not value or "\\" in value:
+        return False
+    path = PurePosixPath(value)
+    return (
+        not path.is_absolute()
+        and value not in {".", ".."}
+        and all(part not in {"", ".", ".."} for part in path.parts)
+    )
 
 
 def load_catalog(path: Path) -> dict:
@@ -28,6 +40,17 @@ def load_catalog(path: Path) -> dict:
     packages = data.get("packages")
     if not isinstance(packages, list):
         raise ValueError("catalog 'packages' must be a list")
+    sequence = data.get("sequence")
+    if sequence is not None and (
+        not isinstance(sequence, int) or isinstance(sequence, bool) or sequence < 1
+    ):
+        raise ValueError("catalog 'sequence' must be a positive integer")
+    repository = data.get("repository")
+    if repository is not None and (
+        not isinstance(repository, str) or not repository.strip()
+    ):
+        raise ValueError("catalog 'repository' must be a non-empty string")
+
     seen = set()
     for item in packages:
         if not isinstance(item, dict):
@@ -42,11 +65,32 @@ def load_catalog(path: Path) -> dict:
             raise ValueError(f"{name}: missing version")
         if item.get("architecture") not in ARCHES:
             raise ValueError(f"{name}: unsupported architecture")
+
         digest = item.get("sha256")
         if digest is not None and (
-            not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)
+            not isinstance(digest, str) or not SHA256_RE.fullmatch(digest)
         ):
             raise ValueError(f"{name}: sha256 must be 64 lowercase hex characters")
+
+        if "filename" in item and not _valid_relative_filename(item["filename"]):
+            raise ValueError(f"{name}: filename must be a safe relative POSIX path")
+        if "size" in item and (
+            not isinstance(item["size"], int)
+            or isinstance(item["size"], bool)
+            or item["size"] <= 0
+        ):
+            raise ValueError(f"{name}: size must be a positive integer")
+        if "filename" in item and ("size" not in item or digest is None):
+            raise ValueError(f"{name}: filename requires size and sha256")
+        if "depends" in item and (
+            not isinstance(item["depends"], list)
+            or any(not isinstance(dep, str) or not dep.strip()
+                   for dep in item["depends"])
+        ):
+            raise ValueError(f"{name}: depends must be a list of non-empty strings")
+        for field in ("description", "license"):
+            if field in item and not isinstance(item[field], str):
+                raise ValueError(f"{name}: {field} must be a string")
     return data
 
 
