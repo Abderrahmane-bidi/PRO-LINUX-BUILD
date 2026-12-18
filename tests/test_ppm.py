@@ -252,5 +252,38 @@ class PPMTests(unittest.TestCase):
             self.assertIn("SHA-256 does not match", result.stderr)
 
 
+
+    def test_verify_repository_command_accepts_valid_repository(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        from pro_pack import build_package
+        from pro_repo import build_repository
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source"
+            source.mkdir()
+            (source / "app.txt").write_text("PRO repo", encoding="utf-8")
+            incoming = root / "incoming"
+            incoming.mkdir()
+            build_package(source, incoming / "demo.pro", "pro-demo", "1.0.0",
+                          "all", "Demo", "MIT")
+            repository = root / "repository"
+            build_repository(incoming, repository, "PRO Test", 1)
+            result = subprocess.run(
+                [sys.executable, str(PPM), "verify-repository", str(repository)],
+                text=True, capture_output=True, check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn('"valid": true', result.stdout)
+            self.assertIn('"signed": false', result.stdout)
+
+    def test_verify_repository_command_rejects_invalid_repository(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = subprocess.run(
+                [sys.executable, str(PPM), "verify-repository", tmp],
+                text=True, capture_output=True, check=False,
+            )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("repository verification failed", result.stderr)
+
 if __name__ == "__main__":
     unittest.main()
