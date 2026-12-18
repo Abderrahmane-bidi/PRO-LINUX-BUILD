@@ -48,6 +48,8 @@ def collect_payload(source: Path, output: Path) -> list[tuple[str, Path, bytes]]
         for filename in files:
             path = root_path / filename
             info = path.lstat()
+            if stat.S_ISLNK(info.st_mode):
+                raise ValueError(f"symlink files are not allowed: {path}")
             if not stat.S_ISREG(info.st_mode):
                 raise ValueError(f"only regular files are allowed: {path}")
             relative = path.relative_to(source).as_posix()
