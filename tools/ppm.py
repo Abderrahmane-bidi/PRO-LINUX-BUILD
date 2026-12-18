@@ -16,6 +16,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 from pro_verify import verify_package
+from pro_repo_verify import verify_repository
 
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9+.-]{0,63}$")
 ARCHES = {"amd64", "arm64", "all"}
@@ -139,6 +140,10 @@ def main() -> int:
     info = sub.add_parser("info", help="show package metadata")
     info.add_argument("name")
     sub.add_parser("verify", help="validate catalog metadata")
+    repository_check = sub.add_parser(
+        "verify-repository", help="verify a local staged repository (unsigned; integrity only)"
+    )
+    repository_check.add_argument("path", type=Path)
     check = sub.add_parser(
         "verify-file", help="compare a local file's SHA-256 with catalog metadata"
     )
@@ -158,6 +163,15 @@ def main() -> int:
                            help="trusted public key file provisioned independently")
 
     args = parser.parse_args()
+
+    if args.command == "verify-repository":
+        try:
+            result = verify_repository(args.path)
+        except (OSError, ValueError) as exc:
+            print(f"ppm: repository verification failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
 
     if args.command == "verify-signature":
         ok, message = verify_signature(args.index, args.signature, args.public_key)
