@@ -196,5 +196,61 @@ class PPMTests(unittest.TestCase):
         self.assertIn("fake minisign result", result.stderr)
 
 
+    def test_verify_package_checks_archive_and_catalog(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        from pro_pack import build_package
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source"
+            source.mkdir()
+            (source / "hello.txt").write_text("hello", encoding="utf-8")
+            package_path = root / "demo.pro"
+            built = build_package(source, package_path, "pro-demo", "1.0.0",
+                                  "all", "Demo", "MIT")
+            catalog_path = root / "catalog.json"
+            catalog_path.write_text(json.dumps({
+                "format": 1,
+                "packages": [{
+                    "name": "pro-demo", "version": "1.0.0",
+                    "architecture": "all", "size": built["size"],
+                    "sha256": built["sha256"]
+                }]
+            }), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(PPM), "--catalog", str(catalog_path),
+                 "verify-package", "pro-demo", str(package_path)],
+                text=True, capture_output=True, check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("archive valid", result.stdout)
+
+    def test_verify_package_rejects_catalog_hash_mismatch(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        from pro_pack import build_package
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source"
+            source.mkdir()
+            (source / "hello.txt").write_text("hello", encoding="utf-8")
+            package_path = root / "demo.pro"
+            build_package(source, package_path, "pro-demo", "1.0.0",
+                          "all", "Demo", "MIT")
+            catalog_path = root / "catalog.json"
+            catalog_path.write_text(json.dumps({
+                "format": 1,
+                "packages": [{
+                    "name": "pro-demo", "version": "1.0.0",
+                    "architecture": "all", "sha256": "0" * 64
+                }]
+            }), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(PPM), "--catalog", str(catalog_path),
+                 "verify-package", "pro-demo", str(package_path)],
+                text=True, capture_output=True, check=False,
+            )
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("SHA-256 does not match", result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
