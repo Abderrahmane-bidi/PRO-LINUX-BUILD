@@ -1,4 +1,6 @@
 import tempfile
+import shutil
+import subprocess
 import unittest
 from pathlib import Path
 import sys
@@ -65,6 +67,28 @@ class PRORepositorySigningTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "refusing to overwrite"):
                 sign_repository_index(repo, secret, public, minisign=executable)
             self.assertEqual(signature.read_text(encoding="utf-8"), "existing")
+
+
+    @unittest.skipUnless(shutil.which("minisign"), "minisign is not installed")
+    def test_real_minisign_sign_and_verify(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo, _unused_secret, _unused_public = self.fixture(root)
+            secret = root / "ephemeral-test.key"
+            public = root / "ephemeral-test.pub"
+            generated = subprocess.run(
+                ["minisign", "-G", "-s", str(secret), "-p", str(public), "-W"],
+                text=True, capture_output=True, check=False,
+            )
+            self.assertEqual(generated.returncode, 0, generated.stderr)
+            signature = sign_repository_index(repo, secret, public)
+            self.assertTrue(signature.is_file())
+            checked = subprocess.run(
+                ["minisign", "-Vm", str(repo / "metadata" / "index.json"),
+                 "-x", str(signature), "-p", str(public)],
+                text=True, capture_output=True, check=False,
+            )
+            self.assertEqual(checked.returncode, 0, checked.stderr)
 
     def test_rejects_symlinked_private_key(self):
         with tempfile.TemporaryDirectory() as tmp:
