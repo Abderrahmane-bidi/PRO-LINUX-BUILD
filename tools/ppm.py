@@ -8,10 +8,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
 from pathlib import Path, PurePosixPath
 
@@ -127,6 +129,57 @@ def verify_signature(index: Path, signature: Path, public_key: Path) -> tuple[bo
     return True, (result.stdout or "Signature verified.").strip()
 
 
+
+def check_and_update_trusted_sequence(state_path: Path, repository: str, sequence: int) -> tuple[bool, str]:
+    """Compare against caller-managed local trust state, then atomically advance it."""
+    state_path = Path(state_path)
+    if state_path.is_symlink():
+        return False, "trusted state file must not be a symlink"
+    if not state_path.parent.is_dir():
+        return False, "trusted state parent directory does not exist"
+    if state_path.exists() and not state_path.is_file():
+        return False, "trusted state path is not a regular file"
+    if state_path.exists():
+        try:
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            return False, f"cannot read trusted state: {exc}"
+        if not isinstance(state, dict) or state.get("format") != 1:
+            return False, "unsupported trusted state format"
+        if state.get("repository") != repository:
+            return False, "trusted state belongs to a different repository"
+        previous = state.get("sequence")
+        if not isinstance(previous, int) or isinstance(previous, bool) or previous < 1:
+            return False, "trusted state sequence is invalid"
+        if sequence <= previous:
+            return False, f"rollback or replay rejected: sequence {sequence} is not newer than trusted sequence {previous}"
+
+    payload = json.dumps(
+        {"format": 1, "repository": repository, "sequence": sequence},
+        sort_keys=True, separators=(",", ":"),
+    ) + "\\n"
+    temporary_name = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=state_path.parent,
+            prefix=f".{state_path.name}.", delete=False,
+        ) as stream:
+            temporary_name = stream.name
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary_name, state_path)
+        temporary_name = None
+    except OSError as exc:
+        return False, f"cannot safely update trusted state: {exc}"
+    finally:
+        if temporary_name is not None:
+            try:
+                os.unlink(temporary_name)
+            except OSError:
+                pass
+    return True, "trusted sequence advanced"
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         prog="ppm", description="PRO Package Manager — safe metadata prototype"
@@ -170,6 +223,8 @@ def main() -> int:
                                    help="detached signature (default: PATH/metadata/index.json.minisig)")
     signed_repository.add_argument("--public-key", required=True, type=Path,
                                    help="trusted public key provisioned independently")
+    signed_repository.add_argument("--state-file", type=Path,
+                                   help="optional caller-managed local anti-rollback state file")
 
     args = parser.parse_args()
 
@@ -188,6 +243,16 @@ def main() -> int:
             return 2
         result["signed"] = True
         result["signature"] = "verified with independently supplied public key"
+        result["rollback_protection"] = False
+        if args.state_file is not None:
+            ok, state_message = check_and_update_trusted_sequence(
+                args.state_file, result["repository"], result["sequence"]
+            )
+            if not ok:
+                print(f"ppm: anti-rollback check failed: {state_message}", file=sys.stderr)
+                return 2
+            result["rollback_protection"] = True
+            result["trusted_state"] = state_message
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
 
