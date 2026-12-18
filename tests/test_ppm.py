@@ -311,8 +311,8 @@ class PPMTests(unittest.TestCase):
             fake_bin.mkdir()
             fake_minisign = fake_bin / "minisign"
             fake_minisign.write_text(
-                "#!/bin/sh\\necho 'fake minisign verification'\\nexit "
-                + str(fake_exit) + "\\n", encoding="utf-8"
+                "#!/bin/sh\necho 'fake minisign verification'\nexit "
+                + str(fake_exit) + "\n", encoding="utf-8"
             )
             fake_minisign.chmod(0o755)
             env = os.environ.copy()
