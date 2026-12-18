@@ -1,3 +1,4 @@
+import hashlib
 import json
 import subprocess
 import sys
@@ -61,6 +62,48 @@ class PPMTests(unittest.TestCase):
         result = self.run_ppm({"format": 1, "packages": [item, item]}, "verify")
         self.assertEqual(result.returncode, 2)
         self.assertIn("duplicate package", result.stderr)
+
+    def test_verify_file_accepts_matching_hash(self):
+        payload = b"PRO package test payload"
+        digest = hashlib.sha256(payload).hexdigest()
+        with tempfile.TemporaryDirectory() as tmp:
+            catalog_path = Path(tmp) / "catalog.json"
+            payload_path = Path(tmp) / "demo.pkg"
+            payload_path.write_bytes(payload)
+            catalog_path.write_text(json.dumps({
+                "format": 1,
+                "packages": [{
+                    "name": "pro-demo", "version": "1.0.0",
+                    "architecture": "all", "sha256": digest
+                }]
+            }), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(PPM), "--catalog", str(catalog_path),
+                 "verify-file", "pro-demo", str(payload_path)],
+                text=True, capture_output=True, check=False,
+            )
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("SHA-256 OK", result.stdout)
+
+    def test_verify_file_rejects_wrong_hash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            catalog_path = Path(tmp) / "catalog.json"
+            payload_path = Path(tmp) / "demo.pkg"
+            payload_path.write_bytes(b"not the expected payload")
+            catalog_path.write_text(json.dumps({
+                "format": 1,
+                "packages": [{
+                    "name": "pro-demo", "version": "1.0.0",
+                    "architecture": "all", "sha256": "0" * 64
+                }]
+            }), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(PPM), "--catalog", str(catalog_path),
+                 "verify-file", "pro-demo", str(payload_path)],
+                text=True, capture_output=True, check=False,
+            )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("mismatch", result.stderr)
 
 
 if __name__ == "__main__":
