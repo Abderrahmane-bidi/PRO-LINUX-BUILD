@@ -51,7 +51,7 @@ def build_repository(packages_dir: Path, output_dir: Path, repository: str, sequ
         metadata = temp / "metadata"
         metadata.mkdir()
         (metadata / "index.json").write_text(
-            json.dumps(index, ensure_ascii=False, sort_keys=True, indent=2) + "\\n",
+            json.dumps(index, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
             encoding="utf-8")
         if output.exists():
             raise ValueError("output directory already exists; refusing to overwrite")
