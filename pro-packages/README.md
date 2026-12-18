@@ -37,3 +37,21 @@ The sample catalog is unsigned example data, not a production repository.
 PPM does **not** install, remove, upgrade, download, or execute software and
 does not replace Debian APT/dpkg. Existing PRO LINUX releases continue using
 APT/dpkg until a complete, reviewed replacement is ready.
+
+
+## Build a prototype .pro archive
+
+The experimental builder creates a deterministic ZIP-based `.pro` container.
+It stores a JSON manifest and regular payload files under `payload/`. It rejects
+symbolic links, empty source directories, and output paths inside the source.
+It does not execute scripts, install files, or grant privileges.
+
+```sh
+python3 tools/pro_pack.py ./my-app ./dist/my-app-1.0.0-all.pro \
+  --name my-app --version 1.0.0 --architecture all \
+  --description "Example PRO application" --license MIT
+```
+
+The builder prints the archive size and SHA-256 digest. This is a prototype
+container format, not yet a production package/install format. Do not install
+or execute its contents. Tests live in `tests/test_pro_pack.py`.
