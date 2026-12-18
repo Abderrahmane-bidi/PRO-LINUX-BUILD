@@ -51,4 +51,30 @@ class PRORepositoryVerifyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"package path does not match identity"):
                 verify_repository(repo)
 
+
+    def test_rejects_symlinked_package_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); repo=self.make_repo(root)
+            package=next((repo/"packages").rglob("*.pro"))
+            version_dir=package.parent
+            outside=root/"external-version"
+            outside.mkdir()
+            (outside/package.name).write_bytes(package.read_bytes())
+            version_dir.rmdir()
+            version_dir.symlink_to(outside, target_is_directory=True)
+            with self.assertRaisesRegex(ValueError,"symlink path component"):
+                verify_repository(repo)
+
+    def test_rejects_symlinked_metadata_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); repo=self.make_repo(root)
+            metadata=repo/"metadata"
+            outside=root/"external-metadata"
+            outside.mkdir()
+            (outside/"index.json").write_bytes((metadata/"index.json").read_bytes())
+            metadata.rename(root/"metadata-original")
+            metadata.symlink_to(outside, target_is_directory=True)
+            with self.assertRaisesRegex(ValueError,"metadata directory"):
+                verify_repository(repo)
+
 if __name__=="__main__": unittest.main()
