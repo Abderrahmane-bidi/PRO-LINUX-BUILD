@@ -40,4 +40,13 @@ class PRORepositoryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"duplicate package"):
                 build_repository(pkg,root/"repo","PRO",1)
 
+    def test_rejects_unsafe_version_path_component(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); pkg=root/"pkgs"; pkg.mkdir()
+            src=root/"src"; src.mkdir()
+            (src/"x").write_text("x",encoding="utf-8")
+            build_package(src,pkg/"bad.pro","pro-bad","../escape","all","Demo","MIT")
+            with self.assertRaisesRegex(ValueError,"unsafe package version"):
+                build_repository(pkg,root/"repo","PRO",1)
+
 if __name__=="__main__": unittest.main()
