@@ -287,7 +287,7 @@ class PPMTests(unittest.TestCase):
         self.assertIn("repository verification failed", result.stderr)
 
 
-    def run_signed_repository_check(self, fake_exit):
+    def run_signed_repository_check(self, fake_exit, sequence=1, initial_state=None, use_state=False):
         sys.path.insert(0, str(ROOT / "tools"))
         from pro_pack import build_package
         from pro_repo import build_repository
@@ -301,7 +301,7 @@ class PPMTests(unittest.TestCase):
             build_package(source, incoming / "demo.pro", "pro-demo", "1.0.0",
                           "all", "Demo", "MIT")
             repository = root / "repository"
-            build_repository(incoming, repository, "PRO Signed Test", 1)
+            build_repository(incoming, repository, "PRO Signed Test", sequence)
             metadata = repository / "metadata"
             signature = metadata / "index.json.minisig"
             public_key = root / "trusted.pub"
@@ -317,10 +317,15 @@ class PPMTests(unittest.TestCase):
             fake_minisign.chmod(0o755)
             env = os.environ.copy()
             env["PATH"] = str(fake_bin) + os.pathsep + env.get("PATH", "")
+            command = [sys.executable, str(PPM), "verify-signed-repository",
+                       str(repository), "--public-key", str(public_key)]
+            if use_state:
+                state_file = root / "trusted-state.json"
+                if initial_state is not None:
+                    state_file.write_text(json.dumps(initial_state), encoding="utf-8")
+                command.extend(["--state-file", str(state_file)])
             return subprocess.run(
-                [sys.executable, str(PPM), "verify-signed-repository",
-                 str(repository), "--public-key", str(public_key)],
-                text=True, capture_output=True, check=False, env=env,
+                command, text=True, capture_output=True, check=False, env=env,
             )
 
     def test_signed_repository_requires_successful_signature(self):
@@ -334,6 +339,35 @@ class PPMTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("signature verification failed", result.stderr)
 
+
+
+    def test_signed_repository_rejects_replayed_sequence(self):
+        result = self.run_signed_repository_check(
+            0, sequence=7,
+            initial_state={"format": 1, "repository": "PRO Signed Test", "sequence": 7},
+            use_state=True,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("rollback or replay rejected", result.stderr)
+
+    def test_signed_repository_advances_trusted_sequence(self):
+        result = self.run_signed_repository_check(
+            0, sequence=8,
+            initial_state={"format": 1, "repository": "PRO Signed Test", "sequence": 7},
+            use_state=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('"rollback_protection": true', result.stdout)
+        self.assertIn("trusted sequence advanced", result.stdout)
+
+    def test_signed_repository_rejects_state_for_another_repository(self):
+        result = self.run_signed_repository_check(
+            0, sequence=8,
+            initial_state={"format": 1, "repository": "OTHER", "sequence": 7},
+            use_state=True,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("different repository", result.stderr)
 
     @unittest.skipUnless(shutil.which("minisign"), "minisign is not installed")
     def test_real_minisign_signature_verification(self):
