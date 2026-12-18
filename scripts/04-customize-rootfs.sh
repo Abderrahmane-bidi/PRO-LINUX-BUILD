@@ -104,5 +104,26 @@ Categories=System;Monitor;
 StartupNotify=true
 DESKTOP
 chmod 0644 "$ROOTFS_DIR/usr/share/applications/pro-monitor.desktop"
+# Install the experimental, read-only GTK3 PRO STORE catalog.
+mkdir -p "$ROOTFS_DIR/opt/pro-store" "$ROOTFS_DIR/usr/share/applications"
+install -m 0755 "$ROOT_DIR/apps/pro-store/pro-store.py" "$ROOTFS_DIR/opt/pro-store/pro-store.py"
+for tool_file in ppm.py pro_verify.py pro_repo_verify.py pro_store_catalog.py; do
+  install -m 0644 "$ROOT_DIR/tools/$tool_file" "$ROOTFS_DIR/opt/pro-store/$tool_file"
+done
+cat > "$ROOTFS_DIR/usr/share/applications/pro-store.desktop" <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=PRO STORE
+Name[ar]=متجر PRO
+Name[fr]=Boutique PRO
+Comment=Browse and verify local PRO packages (read only)
+Comment[ar]=تصفح حزم PRO المحلية والتحقق منها — للقراءة فقط
+Exec=python3 /opt/pro-store/pro-store.py
+Icon=system-software-install
+Terminal=false
+Categories=System;
+StartupNotify=true
+DESKTOP
+chmod 0644 "$ROOTFS_DIR/usr/share/applications/pro-store.desktop"
 log "[04/08] PRO LINUX identity, live user and XFCE login configured."
 log "Live account: $LIVE_USER (password configured in config/build.conf)"
