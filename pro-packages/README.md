@@ -165,3 +165,25 @@ is off. Protect the state file: deleting or restoring an older copy resets
 the local remembered sequence. This prototype does not provide hardware-backed
 monotonic storage or a remote transparency service. It remains verification
 only; it does not install or execute packages.
+
+
+### Sign a local repository index (operator-controlled)
+
+After reviewing a staged repository, an operator who already controls a
+minisign private key may create a detached signature locally:
+
+```sh
+python3 tools/pro_repo_sign.py ./dist/pro-repository \
+  --secret-key /secure/offline/path/repository.key \
+  --public-key /path/to/matching-trusted.pub
+```
+
+The command asks minisign to use the supplied private key, verifies the
+resulting signature against the supplied public key, and only then places
+`metadata/index.json.minisig` in the staging tree. It refuses to overwrite an
+existing signature. The private key is never copied into the repository,
+printed, uploaded, or stored by this tool. Keep it offline and protect it
+with an appropriate passphrase and backups. The public key still must be
+distributed and trusted independently by clients. This tool signs only the
+index; it does not publish the repository, sign individual packages, or
+install software.
