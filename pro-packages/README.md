@@ -77,3 +77,18 @@ Run all packaging and PPM tests with:
 ```sh
 python3 -m unittest discover -s tests -v
 ```
+
+
+## Check a package against the catalog
+
+After building a local archive, add its exact byte size and SHA-256 to the
+catalog entry, then run:
+
+```sh
+python3 tools/ppm.py --catalog pro-packages/catalog.json verify-package pro-store ./dist/pro-store-0.1.0-all.pro
+```
+
+This checks the archive manifest and payload digests, then compares package
+name, version, architecture, and any catalog size/digest fields. It remains a
+read-only integrity check: it does not authenticate an unsigned catalog and
+does not install or execute the package.
