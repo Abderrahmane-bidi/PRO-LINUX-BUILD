@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -104,6 +105,41 @@ class PPMTests(unittest.TestCase):
             )
         self.assertEqual(result.returncode, 2)
         self.assertIn("mismatch", result.stderr)
+
+    def run_signature_check(self, fake_exit):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            index = root / "index.json"
+            signature = root / "index.json.minisig"
+            public_key = root / "trusted.pub"
+            index.write_text('{"format":1,"packages":[]}', encoding="utf-8")
+            signature.write_text("test signature", encoding="utf-8")
+            public_key.write_text("trusted test key", encoding="utf-8")
+            fake_bin = root / "bin"
+            fake_bin.mkdir()
+            fake_minisign = fake_bin / "minisign"
+            fake_minisign.write_text(
+                "#!/bin/sh\necho 'fake minisign result'\nexit " + str(fake_exit) + "\n",
+                encoding="utf-8",
+            )
+            fake_minisign.chmod(0o755)
+            env = os.environ.copy()
+            env["PATH"] = str(fake_bin) + os.pathsep + env.get("PATH", "")
+            return subprocess.run(
+                [sys.executable, str(PPM), "verify-signature",
+                 str(index), str(signature), "--public-key", str(public_key)],
+                text=True, capture_output=True, check=False, env=env,
+            )
+
+    def test_signature_command_accepts_successful_minisign_result(self):
+        result = self.run_signature_check(0)
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("fake minisign result", result.stdout)
+
+    def test_signature_command_rejects_failed_minisign_result(self):
+        result = self.run_signature_check(1)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("fake minisign result", result.stderr)
 
 
 if __name__ == "__main__":
