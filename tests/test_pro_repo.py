@@ -1,4 +1,4 @@
-import json, tempfile, unittest, sys
+import json, tempfile, unittest, sys, zipfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -45,7 +45,18 @@ class PRORepositoryTests(unittest.TestCase):
             root=Path(tmp); pkg=root/"pkgs"; pkg.mkdir()
             src=root/"src"; src.mkdir()
             (src/"x").write_text("x",encoding="utf-8")
-            build_package(src,pkg/"bad.pro","pro-bad","../escape","all","Demo","MIT")
+            archive=pkg/"bad.pro"
+            build_package(src,archive,"pro-bad","1.0","all","Demo","MIT")
+            rewritten=pkg/"rewritten.pro"
+            with zipfile.ZipFile(archive) as original, zipfile.ZipFile(rewritten,"w") as changed:
+                for item in original.infolist():
+                    data=original.read(item.filename)
+                    if item.filename=="manifest.json":
+                        manifest=json.loads(data)
+                        manifest["version"]="../escape"
+                        data=json.dumps(manifest,separators=(",",":")).encode()
+                    changed.writestr(item,data)
+            rewritten.replace(archive)
             with self.assertRaisesRegex(ValueError,"unsafe package version"):
                 build_repository(pkg,root/"repo","PRO",1)
 
