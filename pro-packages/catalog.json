@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "repository": "PRO Packages",
+  "description": "Experimental metadata catalog; not a production package source.",
+  "packages": [
+    {
+      "name": "pro-store",
+      "version": "0.1.0",
+      "architecture": "all",
+      "description": "PRO LINUX software store prototype",
+      "license": "TBD",
+      "sha256": null,
+      "depends": []
+    },
+    {
+      "name": "pro-control-center",
+      "version": "0.1.0",
+      "architecture": "all",
+      "description": "PRO LINUX control center prototype",
+      "license": "TBD",
+      "sha256": null,
+      "depends": []
+    }
+  ]
+}
