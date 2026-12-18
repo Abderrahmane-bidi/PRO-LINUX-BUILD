@@ -81,34 +81,23 @@ rotation, rollback protection, dependency solving, atomic transactions,
 unprivileged download handling, privileged-operation review, recovery, and
 isolated integration tests have been implemented and independently reviewed.
 
-
 ## 7. Implemented local signature-verification command
-
-The PPM prototype now offers an end-to-end local check:
 
 ```sh
 python3 tools/ppm.py verify-signed-repository ./pro-repository \
   --public-key /path/to/independently-trusted.pub
 ```
 
-By default it checks the detached signature at
-`metadata/index.json.minisig` against the supplied trusted public key, and
-only then runs the repository structure, package identity, size, and digest
-checks. A non-zero signature result stops processing. The public key must be
-provisioned through a trusted channel; never take it from the repository being
-checked. The command does not fetch, install, or execute packages.
+PPM checks the detached signature at `metadata/index.json.minisig` against
+the independently supplied trusted public key, then validates repository
+structure, package identity, size, and digest. The command does not fetch,
+install, or execute packages.
 
-The test suite uses a fake `minisign` executable to exercise success and
-failure control flow. This validates the integration logic, **not** the
-cryptographic implementation itself. A release candidate still requires
-real minisign integration tests with an independently generated test keypair,
-plus documented key custody and rotation procedures. The current sample
-repository remains unsigned; no production signing key is present.
+The test suite includes mocked minisign control-flow tests and a real minisign
+integration test using an ephemeral test keypair. No production signing key
+is present.
 
-
-## 8. Optional local anti-rollback state in PPM
-
-For a signed local repository, an operator may additionally supply a state file:
+## 8. Optional local anti-rollback state
 
 ```sh
 python3 tools/ppm.py verify-signed-repository ./pro-repository \
@@ -116,18 +105,29 @@ python3 tools/ppm.py verify-signed-repository ./pro-repository \
   --state-file ~/.local/state/pro-linux/pro-repository-trust.json
 ```
 
-After signature and repository-content verification, PPM checks that the index
-sequence is strictly greater than the last sequence recorded for that exact
-repository identifier. It then atomically replaces the state file. Replays,
-equal sequences, lower sequences, malformed state, and state belonging to a
-different repository are rejected. Without `--state-file`, signature and
-integrity verification still work but rollback protection is explicitly
-reported as disabled.
+When supplied, PPM requires a strictly newer sequence for the same repository
+and atomically advances the local state file. Deleting or restoring that file
+can reset the remembered sequence, so this is preliminary local protection,
+not a complete anti-rollback guarantee.
 
-This is a local prototype, not a complete anti-rollback guarantee: deleting,
-restoring, or editing the state file can reset the remembered sequence. The
-state file must be kept in a user-controlled, access-protected location and
-backed up securely. A production client needs protected monotonic storage or
-an authenticated transparency/checkpoint service, plus recovery and device
-migration procedures. Sequence numbers are only meaningful when bound to the
-signed index and a trusted repository identity.
+## 9. Read-only PRO STORE repository view
+
+```sh
+python3 tools/pro_store_catalog.py ./pro-repository --architecture amd64
+```
+
+This command validates repository structure, package identity, file size, and
+SHA-256 values, then emits JSON containing package name, version, architecture,
+size, and digest. It can filter for `amd64` or `arm64`. To verify a signed
+index, supply a public key provisioned independently:
+
+```sh
+python3 tools/pro_store_catalog.py ./pro-repository \
+  --public-key /path/to/independently-trusted.pub
+```
+
+Trust is reported as `unsigned`, `present_unverified`, or `verified`.
+Finding a signature file alone never marks it trusted. A signature is reported
+as verified only after minisign succeeds with the supplied trusted public key.
+This is display and validation only: install is explicitly disabled, and the
+command does not download, install, remove, or execute packages.
