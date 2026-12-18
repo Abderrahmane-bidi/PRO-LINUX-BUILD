@@ -80,10 +80,10 @@ if [[ -f "$ROOTFS_DIR/etc/calamares/settings.conf" ]]; then
     sed -i -E \
       -e 's/^( *productName:).*/\1 PRO LINUX/' \
       -e 's/^( *shortProductName:).*/\1 PRO LINUX/' \
-      -e 's/^( *version:).*/\1 $DISTRO_VERSION/' \
-      -e 's/^( *shortVersion:).*/\1 $DISTRO_VERSION/' \
-      -e 's/^( *versionedName:).*/\1 PRO LINUX $DISTRO_VERSION/' \
-      -e 's/^( *shortVersionedName:).*/\1 PRO LINUX $DISTRO_VERSION/' \
+      -e "s/^( *version:).*/\\1 $DISTRO_VERSION/" \
+      -e "s/^( *shortVersion:).*/\\1 $DISTRO_VERSION/" \
+      -e "s/^( *versionedName:).*/\\1 PRO LINUX $DISTRO_VERSION/" \
+      -e "s/^( *shortVersionedName:).*/\\1 PRO LINUX $DISTRO_VERSION/" \
       -e 's/^( *bootloaderEntryName:).*/\1 PRO LINUX/' \
       "$BRANDING_DESC"
     sed -i 's/^branding: debian$/branding: pro-linux/' "$ROOTFS_DIR/etc/calamares/settings.conf"
