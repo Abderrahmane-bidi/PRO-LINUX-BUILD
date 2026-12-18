@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""PRO Package Manager prototype (metadata-only; no system changes).
+"""PRO Package Manager prototype: inspect metadata and verify local file hashes.
 
-This first milestone reads a local JSON package catalog. It deliberately does
-not install, remove, upgrade, or execute package payloads.
+No package installation, removal, download, or payload execution is supported.
 """
 from __future__ import annotations
 
@@ -42,21 +41,41 @@ def load_catalog(path: Path) -> dict:
         if item.get("architecture") not in ARCHES:
             raise ValueError(f"{name}: unsupported architecture")
         digest = item.get("sha256")
-        if digest is not None and (not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)):
+        if digest is not None and (
+            not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)
+        ):
             raise ValueError(f"{name}: sha256 must be 64 lowercase hex characters")
     return data
 
 
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="ppm", description="PRO Package Manager — safe metadata prototype")
-    parser.add_argument("--catalog", default="pro-packages/catalog.json", help="path to package catalog")
+    parser = argparse.ArgumentParser(
+        prog="ppm", description="PRO Package Manager — safe metadata prototype"
+    )
+    parser.add_argument(
+        "--catalog", default="pro-packages/catalog.json",
+        help="path to package catalog"
+    )
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("list", help="list packages in the catalog")
     info = sub.add_parser("info", help="show package metadata")
     info.add_argument("name")
     sub.add_parser("verify", help="validate catalog metadata")
-    args = parser.parse_args()
+    check = sub.add_parser(
+        "verify-file", help="compare a local file's SHA-256 with catalog metadata"
+    )
+    check.add_argument("name")
+    check.add_argument("path", type=Path)
 
+    args = parser.parse_args()
     try:
         catalog = load_catalog(Path(args.catalog))
     except ValueError as exc:
@@ -74,12 +93,32 @@ def main() -> int:
             print(f'{pkg["name"]:<24} {pkg["version"]:<16} {pkg["architecture"]}')
         return 0
 
-    for pkg in packages:
-        if pkg["name"] == args.name:
-            print(json.dumps(pkg, ensure_ascii=False, indent=2))
-            return 0
-    print(f"Package not found: {args.name}", file=sys.stderr)
-    return 1
+    package = next((p for p in packages if p["name"] == args.name), None)
+    if package is None:
+        print(f"Package not found: {args.name}", file=sys.stderr)
+        return 1
+
+    if args.command == "info":
+        print(json.dumps(package, ensure_ascii=False, indent=2))
+        return 0
+
+    expected = package.get("sha256")
+    if expected is None:
+        print(
+            f"{args.name}: no SHA-256 is published in the catalog; cannot verify.",
+            file=sys.stderr,
+        )
+        return 2
+    try:
+        actual = sha256_file(args.path)
+    except OSError as exc:
+        print(f"ppm: cannot read file: {exc}", file=sys.stderr)
+        return 2
+    if actual != expected:
+        print(f"{args.name}: SHA-256 mismatch", file=sys.stderr)
+        return 2
+    print(f"{args.name}: SHA-256 OK")
+    return 0
 
 
 if __name__ == "__main__":
