@@ -122,3 +122,18 @@ It checks the index structure, safe package paths, required sizes and SHA-256
 digests, and each archive's internal manifest identity. It does not install or
 execute packages. A successful check establishes local consistency only: the
 index remains unsigned and is not authenticated as publisher-approved.
+
+
+### One-command PPM repository check
+
+The PPM prototype also exposes the repository verifier directly:
+
+```sh
+python3 tools/ppm.py verify-repository ./dist/pro-repository
+```
+
+This is an integrity/consistency check only. The output explicitly reports
+`"signed": false` because no trusted publisher signature is being asserted.
+Use `verify-signature` with a public key provisioned independently when
+checking a detached minisign signature; never trust a key fetched beside the
+index automatically.
