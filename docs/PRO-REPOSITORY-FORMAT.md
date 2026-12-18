@@ -104,3 +104,30 @@ cryptographic implementation itself. A release candidate still requires
 real minisign integration tests with an independently generated test keypair,
 plus documented key custody and rotation procedures. The current sample
 repository remains unsigned; no production signing key is present.
+
+
+## 8. Optional local anti-rollback state in PPM
+
+For a signed local repository, an operator may additionally supply a state file:
+
+```sh
+python3 tools/ppm.py verify-signed-repository ./pro-repository \
+  --public-key /path/to/independently-trusted.pub \
+  --state-file ~/.local/state/pro-linux/pro-repository-trust.json
+```
+
+After signature and repository-content verification, PPM checks that the index
+sequence is strictly greater than the last sequence recorded for that exact
+repository identifier. It then atomically replaces the state file. Replays,
+equal sequences, lower sequences, malformed state, and state belonging to a
+different repository are rejected. Without `--state-file`, signature and
+integrity verification still work but rollback protection is explicitly
+reported as disabled.
+
+This is a local prototype, not a complete anti-rollback guarantee: deleting,
+restoring, or editing the state file can reset the remembered sequence. The
+state file must be kept in a user-controlled, access-protected location and
+backed up securely. A production client needs protected monotonic storage or
+an authenticated transparency/checkpoint service, plus recovery and device
+migration procedures. Sequence numbers are only meaningful when bound to the
+signed index and a trusted repository identity.
