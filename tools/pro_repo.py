@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Create a local, unsigned staging tree for the experimental PRO package repository."""
 from __future__ import annotations
-import argparse, hashlib, json, shutil, tempfile
+import argparse, hashlib, json, re, shutil, tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from pro_verify import verify_package
