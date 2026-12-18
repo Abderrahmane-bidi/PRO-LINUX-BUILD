@@ -14,6 +14,8 @@ import subprocess
 import sys
 from pathlib import Path, PurePosixPath
 
+from pro_verify import verify_package
+
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9+.-]{0,63}$")
 ARCHES = {"amd64", "arm64", "all"}
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -141,6 +143,11 @@ def main() -> int:
     )
     check.add_argument("name")
     check.add_argument("path", type=Path)
+    package_check = sub.add_parser(
+        "verify-package", help="verify a local .pro archive against catalog metadata"
+    )
+    package_check.add_argument("name")
+    package_check.add_argument("path", type=Path)
     signature = sub.add_parser(
         "verify-signature", help="verify a detached minisign signature using a trusted local public key"
     )
@@ -180,6 +187,32 @@ def main() -> int:
 
     if args.command == "info":
         print(json.dumps(package, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "verify-package":
+        if not args.path.is_file():
+            print(f"ppm: package file does not exist: {args.path}", file=sys.stderr)
+            return 2
+        try:
+            result = verify_package(str(args.path))
+            actual_size = args.path.stat().st_size
+            actual_hash = sha256_file(args.path)
+        except (OSError, ValueError, Exception) as exc:
+            print(f"ppm: package verification failed: {exc}", file=sys.stderr)
+            return 2
+        if result["name"] != package["name"] or result["version"] != package["version"]:
+            print("ppm: package identity does not match catalog", file=sys.stderr)
+            return 2
+        if result["architecture"] != package["architecture"]:
+            print("ppm: package architecture does not match catalog", file=sys.stderr)
+            return 2
+        if package.get("size") is not None and actual_size != package["size"]:
+            print("ppm: package size does not match catalog", file=sys.stderr)
+            return 2
+        if package.get("sha256") is not None and actual_hash != package["sha256"]:
+            print("ppm: package SHA-256 does not match catalog", file=sys.stderr)
+            return 2
+        print(f'{package["name"]}: archive valid; {result["verified_files"]} payload file(s); catalog metadata OK')
         return 0
 
     expected = package.get("sha256")
