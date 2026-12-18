@@ -80,3 +80,27 @@ Do not enable installation until signature verification, key provisioning and
 rotation, rollback protection, dependency solving, atomic transactions,
 unprivileged download handling, privileged-operation review, recovery, and
 isolated integration tests have been implemented and independently reviewed.
+
+
+## 7. Implemented local signature-verification command
+
+The PPM prototype now offers an end-to-end local check:
+
+```sh
+python3 tools/ppm.py verify-signed-repository ./pro-repository \
+  --public-key /path/to/independently-trusted.pub
+```
+
+By default it checks the detached signature at
+`metadata/index.json.minisig` against the supplied trusted public key, and
+only then runs the repository structure, package identity, size, and digest
+checks. A non-zero signature result stops processing. The public key must be
+provisioned through a trusted channel; never take it from the repository being
+checked. The command does not fetch, install, or execute packages.
+
+The test suite uses a fake `minisign` executable to exercise success and
+failure control flow. This validates the integration logic, **not** the
+cryptographic implementation itself. A release candidate still requires
+real minisign integration tests with an independently generated test keypair,
+plus documented key custody and rotation procedures. The current sample
+repository remains unsigned; no production signing key is present.
