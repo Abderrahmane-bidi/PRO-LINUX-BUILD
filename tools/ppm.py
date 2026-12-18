@@ -12,6 +12,7 @@ import re
 import shutil
 import subprocess
 import sys
+import zipfile
 from pathlib import Path, PurePosixPath
 
 from pro_verify import verify_package
@@ -197,7 +198,7 @@ def main() -> int:
             result = verify_package(str(args.path))
             actual_size = args.path.stat().st_size
             actual_hash = sha256_file(args.path)
-        except (OSError, ValueError, Exception) as exc:
+        except (OSError, ValueError, zipfile.BadZipFile) as exc:
             print(f"ppm: package verification failed: {exc}", file=sys.stderr)
             return 2
         if result["name"] != package["name"] or result["version"] != package["version"]:
