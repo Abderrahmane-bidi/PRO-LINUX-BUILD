@@ -64,6 +64,51 @@ class PPMTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("duplicate package", result.stderr)
 
+    def test_verify_rejects_parent_path(self):
+        item = {
+            "name": "pro-demo", "version": "1.0.0", "architecture": "all",
+            "filename": "../outside.pkg", "size": 10, "sha256": "a" * 64
+        }
+        result = self.run_ppm({"format": 1, "packages": [item]}, "verify")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("safe relative POSIX path", result.stderr)
+
+    def test_verify_rejects_absolute_path(self):
+        item = {
+            "name": "pro-demo", "version": "1.0.0", "architecture": "all",
+            "filename": "/tmp/outside.pkg", "size": 10, "sha256": "a" * 64
+        }
+        result = self.run_ppm({"format": 1, "packages": [item]}, "verify")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("safe relative POSIX path", result.stderr)
+
+    def test_verify_rejects_invalid_size(self):
+        item = {
+            "name": "pro-demo", "version": "1.0.0", "architecture": "all",
+            "filename": "pool/pro-demo.pkg", "size": True, "sha256": "a" * 64
+        }
+        result = self.run_ppm({"format": 1, "packages": [item]}, "verify")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("positive integer", result.stderr)
+
+    def test_verify_rejects_malformed_sha256(self):
+        item = {
+            "name": "pro-demo", "version": "1.0.0", "architecture": "all",
+            "filename": "pool/pro-demo.pkg", "size": 10, "sha256": "xyz"
+        }
+        result = self.run_ppm({"format": 1, "packages": [item]}, "verify")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("64 lowercase hex", result.stderr)
+
+    def test_verify_rejects_invalid_dependencies(self):
+        item = {
+            "name": "pro-demo", "version": "1.0.0", "architecture": "all",
+            "depends": "not-a-list"
+        }
+        result = self.run_ppm({"format": 1, "packages": [item]}, "verify")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("depends must be a list", result.stderr)
+
     def test_verify_file_accepts_matching_hash(self):
         payload = b"PRO package test payload"
         digest = hashlib.sha256(payload).hexdigest()
