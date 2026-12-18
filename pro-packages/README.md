@@ -108,3 +108,17 @@ immutable package files into a repository layout, and writes
 must not already exist. This is local staging only: it does not upload, publish,
 sign, install, or execute anything. The generated index is unsigned and must
 not be treated as a trusted production repository.
+
+
+## Verify a staged repository locally
+
+After creating the staging tree, run the read-only repository verifier:
+
+```sh
+python3 tools/pro_repo_verify.py ./dist/pro-repository
+```
+
+It checks the index structure, safe package paths, required sizes and SHA-256
+digests, and each archive's internal manifest identity. It does not install or
+execute packages. A successful check establishes local consistency only: the
+index remains unsigned and is not authenticated as publisher-approved.
