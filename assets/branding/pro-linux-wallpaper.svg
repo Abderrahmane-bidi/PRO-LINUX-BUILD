@@ -1,27 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
 <defs>
  <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#020817"/><stop offset=".48" stop-color="#082957"/><stop offset="1" stop-color="#010611"/></linearGradient>
- <radialGradient id="aura"><stop stop-color="#168dff" stop-opacity=".65"/><stop offset="1" stop-color="#168dff" stop-opacity="0"/></radialGradient>
- <linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8deaff"/><stop offset=".35" stop-color="#168dff"/><stop offset="1" stop-color="#062c72"/></linearGradient>
- <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e4fbff"/><stop offset=".45" stop-color="#40baff"/><stop offset="1" stop-color="#0752b9"/></linearGradient>
+ <radialGradient id="aura"><stop stop-color="#e2a52b" stop-opacity=".65"/><stop offset="1" stop-color="#e2a52b" stop-opacity="0"/></radialGradient>
+ <linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8deaff"/><stop offset=".35" stop-color="#e2a52b"/><stop offset="1" stop-color="#062c72"/></linearGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0c2"/><stop offset=".45" stop-color="#e6b94f"/><stop offset="1" stop-color="#8d5b12"/></linearGradient>
  <linearGradient id="mount" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#174b83"/><stop offset="1" stop-color="#020b1b"/></linearGradient>
  <filter id="glow"><feGaussianBlur stdDeviation="22"/></filter>
  <filter id="soft"><feGaussianBlur stdDeviation="5"/></filter>
 </defs>
 <rect width="1920" height="1080" fill="url(#sky)"/>
 <circle cx="1450" cy="290" r="390" fill="url(#aura)"/>
-<circle cx="1450" cy="270" r="145" fill="#c9efff" opacity=".9"/>
+<circle cx="1450" cy="270" r="145" fill="#ffe4a1" opacity=".9"/>
 <circle cx="1505" cy="225" r="145" fill="#09254a"/>
-<g fill="#b9eaff"><circle cx="180" cy="150" r="3"/><circle cx="380" cy="300" r="2"/><circle cx="610" cy="120" r="3"/><circle cx="1040" cy="170" r="2"/><circle cx="1260" cy="95" r="3"/><circle cx="1720" cy="460" r="2"/><circle cx="850" cy="360" r="2"/></g>
-<g opacity=".55" stroke="#248fff" fill="none"><path d="M0 470 Q420 250 800 430T1600 380T1920 350" stroke-width="3"/><path d="M0 510 Q400 330 820 490T1600 440T1920 410" stroke-width="1.5"/></g>
+<g fill="#f8d98e"><circle cx="180" cy="150" r="3"/><circle cx="380" cy="300" r="2"/><circle cx="610" cy="120" r="3"/><circle cx="1040" cy="170" r="2"/><circle cx="1260" cy="95" r="3"/><circle cx="1720" cy="460" r="2"/><circle cx="850" cy="360" r="2"/></g>
+<g opacity=".55" stroke="#d9a13a" fill="none"><path d="M0 470 Q420 250 800 430T1600 380T1920 350" stroke-width="3"/><path d="M0 510 Q400 330 820 490T1600 440T1920 410" stroke-width="1.5"/></g>
 <!-- mountain range -->
 <path d="M0 790 230 560 390 710 650 410 900 740 1130 500 1370 760 1600 440 1920 740V1080H0Z" fill="#061a36"/>
 <path d="m0 850 260-210 180 170 250-300 250 310 230-210 250 240 230-300 270 270v260H0Z" fill="url(#mount)"/>
-<path d="m500 630 150-220 95 150-65-55-35 65-38-30-40 90M1450 610l150-170 115 160-72-62-40 48-44-34-48 76" fill="none" stroke="#9adfff" stroke-opacity=".55" stroke-width="8"/>
+<path d="m500 630 150-220 95 150-65-55-35 65-38-30-40 90M1450 610l150-170 115 160-72-62-40 48-44-34-48 76" fill="none" stroke="#e8bd62" stroke-opacity=".55" stroke-width="8"/>
 <!-- reflected lake -->
 <path d="M0 910 Q300 850 620 925T1250 920T1920 900V1080H0Z" fill="#020a19"/>
-<path d="M0 950 Q330 900 650 960T1300 950T1920 945" fill="none" stroke="#168dff" stroke-opacity=".45" stroke-width="4"/>
-<path d="M700 990 Q960 950 1220 990" fill="none" stroke="#55cfff" stroke-opacity=".3" stroke-width="3"/>
+<path d="M0 950 Q330 900 650 960T1300 950T1920 945" fill="none" stroke="#e2a52b" stroke-opacity=".45" stroke-width="4"/>
+<path d="M700 990 Q960 950 1220 990" fill="none" stroke="#d6a23d" stroke-opacity=".3" stroke-width="3"/>
 <!-- crowned lion emblem -->
 <g transform="translate(770 485)">
  <ellipse cx="0" cy="40" rx="310" ry="330" fill="#087cff" opacity=".22" filter="url(#glow)"/>
@@ -31,12 +31,12 @@
  <path d="M-105-20 Q-55-65-10-20 M105-20 Q55-65 10-20" fill="none" stroke="#d7f7ff" stroke-width="13" stroke-linecap="round"/>
  <path d="M-35 50 Q0 28 35 50 L0 83Z" fill="#52c7ff"/>
  <path d="M0 82 Q-15 125-55 130 M0 82 Q15 125 55 130" fill="none" stroke="#a6ecff" stroke-width="9" stroke-linecap="round"/>
- <path d="M-180-230 -145-345 -65-290 0-390 65-290 145-345 180-230 Q0-270-180-230Z" fill="url(#metal)" stroke="#d5f8ff" stroke-width="8"/>
- <circle cx="0" cy="-335" r="18" fill="#fff"/>
+ <path d="M-180-230 -145-345 -65-290 0-390 65-290 145-345 180-230 Q0-270-180-230Z" fill="url(#metal)" stroke="#ffe2a0" stroke-width="8"/>
+ <circle cx="0" cy="-335" r="18" fill="#ffe8b5"/>
  <path d="M-205 5 -275-35 M205 5 275-35 M-170 160 -235 205 M170 160 235 205" stroke="#7bdcff" stroke-width="12" stroke-linecap="round"/>
 </g>
 <g text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif">
- <text x="960" y="850" font-size="104" font-weight="800" letter-spacing="9" fill="#eaf8ff">PRO <tspan fill="#29aaff">LINUX</tspan></text>
+ <text x="960" y="850" font-size="104" font-weight="800" letter-spacing="9" fill="#eaf8ff">PRO <tspan fill="#ffd36a">LINUX</tspan></text>
  <text x="960" y="920" font-size="36" font-weight="600" letter-spacing="10" fill="#bcecff">POWER • SPEED • FREEDOM</text>
  <text x="960" y="990" font-size="34" font-weight="600" fill="#e2f5ff">معًا نحو عالم أكثر حرية</text>
 </g>
