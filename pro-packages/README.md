@@ -187,3 +187,20 @@ with an appropriate passphrase and backups. The public key still must be
 distributed and trusted independently by clients. This tool signs only the
 index; it does not publish the repository, sign individual packages, or
 install software.
+
+
+### Check repository architecture compatibility
+
+A repository can be checked for a target architecture without installing
+anything. Universal packages (`all`) are accepted for either target;
+architecture-specific packages must match exactly:
+
+```sh
+python3 tools/ppm.py verify-repository ./dist/pro-repository --architecture amd64
+python3 tools/ppm.py verify-signed-repository ./dist/pro-repository \
+  --public-key /path/to/trusted.pub --architecture arm64
+```
+
+The supported targets in this prototype are `amd64` and `arm64`. This check
+validates the package metadata and archive identity; it does not emulate or
+prove runtime compatibility on the target hardware.
