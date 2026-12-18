@@ -1,28 +1,31 @@
-# PRO Packages — repository specification
+# PRO Packages and Package Manager
 
-This directory defines the initial design for the PRO LINUX package ecosystem.
+**Status:** experimental, metadata-only prototype.
 
-## Initial model
+The PRO package ecosystem currently has:
+- a sample JSON catalog at `catalog.json`
+- a Python command-line prototype at `../tools/ppm.py`
 
-The first generation is a curated PRO repository layered on top of Debian. PRO packages may depend on Debian libraries and system components. This is an intentional compatibility stage, not full distribution independence.
+## Try PPM
 
-## Required package metadata
+Requires Python 3.10+; no third-party dependencies.
 
-Each package must eventually declare:
+```sh
+python3 tools/ppm.py verify
+python3 tools/ppm.py list
+python3 tools/ppm.py info pro-store
+```
 
-- unique package name and semantic version
-- architecture (for example amd64 or all)
-- description and maintainer
-- dependencies and conflicts
-- source revision and build recipe
-- SHA-256 artifact digest
-- license and upstream source
-- signing/provenance information
+By default PPM reads `pro-packages/catalog.json`. Use `--catalog PATH` to select
+another catalog.
 
-## Repository security
+## Current limitations
 
-A production repository must use signed metadata and authenticated release keys. Clients must verify signatures and hashes before installation. Never trust a package solely because it is hosted under the PRO name.
+PPM only reads and validates package metadata. It does **not** install, remove,
+upgrade, download, or execute software. The catalog is unsigned example data,
+not a production repository. It does not replace Debian APT/dpkg.
 
-## Current status
-
-Specification only. No package index, signing keys, binary packages, or production installer are provided yet. Debian APT/dpkg remain the package installation system for current PRO LINUX builds.
+Before installation support, PRO needs signed repository metadata, key
+management and rotation, authenticated transport, dependency/conflict
+resolution, payload verification, rollback, audit logging, and extensive
+isolated testing. Existing PRO LINUX releases continue using Debian APT/dpkg.
