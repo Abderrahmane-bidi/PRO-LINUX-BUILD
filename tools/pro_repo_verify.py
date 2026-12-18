@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only verifier for an unsigned staged PRO repository."""
+"""Read-only verifier for a staged PRO repository."""
 from __future__ import annotations
 import argparse, hashlib, json, re, sys
 from pathlib import Path, PurePosixPath
@@ -8,8 +8,11 @@ from pro_verify import verify_package
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 VERSION_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.+_-]{0,63}$")
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9+.-]{0,63}$")
+SUPPORTED_TARGETS = {"amd64", "arm64"}
 
 def verify_repository(root: Path, target_arch: str | None = None) -> dict:
+    if target_arch is not None and target_arch not in SUPPORTED_TARGETS:
+        raise ValueError("target architecture must be amd64 or arm64")
     root = Path(root)
     if root.is_symlink() or not root.is_dir():
         raise ValueError("repository root is missing, not a directory, or is a symlink")
@@ -48,6 +51,8 @@ def verify_repository(root: Path, target_arch: str | None = None) -> dict:
             raise ValueError(f"unsafe package version: {version!r}")
         if arch not in {"amd64", "arm64", "all"}:
             raise ValueError(f"unsupported architecture for {name}")
+        if target_arch is not None and arch not in {"all", target_arch}:
+            raise ValueError(f"architecture mismatch for {name}: package is {arch}, target is {target_arch}")
         filename = record.get("filename")
         if not isinstance(filename, str) or "\\" in filename:
             raise ValueError(f"unsafe filename for {name}")
@@ -81,11 +86,13 @@ def verify_repository(root: Path, target_arch: str | None = None) -> dict:
         if (result["name"], result["version"], result["architecture"]) != (name, version, arch):
             raise ValueError(f"archive identity mismatch for {name}")
     return {"valid": True, "repository": index["repository"], "sequence": sequence,
-            "packages": len(records), "signed": False}
+            "packages": len(records), "signed": False, "target_architecture": target_arch}
 
 def main():
-    parser = argparse.ArgumentParser(description="Verify an unsigned local PRO repository without installing packages")
+    parser = argparse.ArgumentParser(description="Verify a local PRO repository without installing packages")
     parser.add_argument("repository_dir", type=Path)
+    parser.add_argument("--architecture", choices=sorted(SUPPORTED_TARGETS),
+                        help="require packages compatible with this target architecture")
     args = parser.parse_args()
     try:
         result = verify_repository(args.repository_dir, args.architecture)
