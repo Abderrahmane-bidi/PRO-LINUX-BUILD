@@ -1,37 +1,39 @@
 # PRO Packages and Package Manager
 
-**Status:** experimental, metadata-only prototype.
-
-The PRO package ecosystem currently has:
-- a sample JSON catalog at `catalog.json`
-- a Python command-line prototype at `../tools/ppm.py`
-- a proposed repository and signature design at `../docs/PRO-REPOSITORY-FORMAT.md`
+**Status:** experimental prototype. Package installation is not implemented.
 
 ## Try PPM
 
-Requires Python 3.10+; no third-party dependencies.
+Requires Python 3.10+ for catalog and file checks. Signature verification also
+requires the `minisign` command installed from a trusted operating-system source.
 
 ```sh
 python3 tools/ppm.py verify
 python3 tools/ppm.py list
 python3 tools/ppm.py info pro-store
 python3 tools/ppm.py verify-file pro-store /path/to/local-package.pro
+python3 tools/ppm.py verify-signature index.json index.json.minisig --public-key /etc/pro-linux/repository.pub
 ```
 
+The public key path above is an example. The trusted public key must be
+provisioned independently and authenticated; never trust a key merely because
+it was downloaded beside the repository index.
+
 By default PPM reads `pro-packages/catalog.json`. Use `--catalog PATH` to select
-another catalog. The `verify-file` command requires a real 64-character SHA-256
-digest in the selected catalog; the example package entries intentionally have
-no payload digest yet.
+another catalog. The sample package entries intentionally have no payload
+digest, so `verify-file` will refuse to claim they are verified.
 
-## Current limitations
+## Security boundaries
 
-PPM only reads metadata and compares hashes of local files. It does **not**
-install, remove, upgrade, download, or execute software. The catalog is unsigned
-example data, not a production repository. A checksum from an unsigned catalog
-does not authenticate a package. PPM does not replace Debian APT/dpkg.
+- `verify-signature` delegates detached signature verification to minisign
+  using the explicitly supplied local public-key file.
+- `verify-file` compares a local payload's SHA-256 with catalog metadata.
+- Neither command downloads or installs software.
+- A hash in an unsigned catalog is not an authenticity guarantee.
+- Signature verification alone does not provide rollback protection or solve
+  dependency, transaction, privilege, or recovery risks.
 
-Installation remains disabled until signed metadata, trusted key provisioning
-and rotation, rollback protection, dependency/conflict resolution, payload
-verification, transactional installation, recovery, audit logging, and
-extensive isolated testing are complete. Existing PRO LINUX releases continue
-using Debian APT/dpkg.
+The sample catalog is unsigned example data, not a production repository.
+PPM does **not** install, remove, upgrade, download, or execute software and
+does not replace Debian APT/dpkg. Existing PRO LINUX releases continue using
+APT/dpkg until a complete, reviewed replacement is ready.
