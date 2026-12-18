@@ -285,5 +285,53 @@ class PPMTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("repository verification failed", result.stderr)
 
+
+    def run_signed_repository_check(self, fake_exit):
+        sys.path.insert(0, str(ROOT / "tools"))
+        from pro_pack import build_package
+        from pro_repo import build_repository
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source"
+            source.mkdir()
+            (source / "app.txt").write_text("signed test", encoding="utf-8")
+            incoming = root / "incoming"
+            incoming.mkdir()
+            build_package(source, incoming / "demo.pro", "pro-demo", "1.0.0",
+                          "all", "Demo", "MIT")
+            repository = root / "repository"
+            build_repository(incoming, repository, "PRO Signed Test", 1)
+            metadata = repository / "metadata"
+            signature = metadata / "index.json.minisig"
+            public_key = root / "trusted.pub"
+            signature.write_text("test signature", encoding="utf-8")
+            public_key.write_text("trusted public key", encoding="utf-8")
+            fake_bin = root / "bin"
+            fake_bin.mkdir()
+            fake_minisign = fake_bin / "minisign"
+            fake_minisign.write_text(
+                "#!/bin/sh\\necho 'fake minisign verification'\\nexit "
+                + str(fake_exit) + "\\n", encoding="utf-8"
+            )
+            fake_minisign.chmod(0o755)
+            env = os.environ.copy()
+            env["PATH"] = str(fake_bin) + os.pathsep + env.get("PATH", "")
+            return subprocess.run(
+                [sys.executable, str(PPM), "verify-signed-repository",
+                 str(repository), "--public-key", str(public_key)],
+                text=True, capture_output=True, check=False, env=env,
+            )
+
+    def test_signed_repository_requires_successful_signature(self):
+        result = self.run_signed_repository_check(0)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('"signed": true', result.stdout)
+        self.assertIn('"valid": true', result.stdout)
+
+    def test_signed_repository_rejects_invalid_signature(self):
+        result = self.run_signed_repository_check(1)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("signature verification failed", result.stderr)
+
 if __name__ == "__main__":
     unittest.main()
