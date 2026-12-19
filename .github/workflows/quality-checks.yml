@@ -28,6 +28,8 @@ jobs:
             bash -n "$file"
           done < <(find scripts -type f -name '*.sh' -print0)
           bash -n build.sh
+          sh -n packaging/pro-linux-release/usr/bin/pro-about
+          sh -n packaging/pro-linux-release/DEBIAN/postinst
 
       - name: Compile Python applications
         run: |
