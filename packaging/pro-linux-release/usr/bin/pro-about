@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+if [ -r /etc/pro-linux-release ]; then
+    cat /etc/pro-linux-release
+else
+    echo "PRO LINUX release information is not available." >&2
+    exit 1
+fi
+
+printf '\n'
+if [ -r /etc/os-release ]; then
+    . /etc/os-release
+    printf 'Operating system: %s\n' "${PRETTY_NAME:-Unknown}"
+fi
+printf 'Kernel: '
+uname -r
