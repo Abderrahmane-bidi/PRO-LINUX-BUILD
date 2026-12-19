@@ -40,6 +40,16 @@ ARCHITECTURE="$ARCH"
 FOUNDER_AND_CREATOR="Abderrahmane Bidi"
 SLOGAN="Power • Speed • Freedom"
 EOF
+
+# Build and install the first native PRO LINUX Debian package.
+# The package is installed into the image root so dpkg tracks its files.
+PACKAGE_DIR="$ROOT_DIR/packaging/pro-linux-release"
+PACKAGE_FILE="$ROOT_DIR/output/pro-linux-release_1.0.0_all.deb"
+mkdir -p "$ROOT_DIR/output"
+dpkg-deb --root-owner-group --build "$PACKAGE_DIR" "$PACKAGE_FILE"
+install -m 0644 "$PACKAGE_FILE" "$ROOTFS_DIR/tmp/pro-linux-release.deb"
+chroot "$ROOTFS_DIR" dpkg -i /tmp/pro-linux-release.deb
+rm -f "$ROOTFS_DIR/tmp/pro-linux-release.deb"
 printf '%s\n' "PRO LINUX $DISTRO_VERSION" "Based on Debian GNU/Linux 13 $DISTRO_CODENAME" "Power • Speed • Freedom" > "$ROOTFS_DIR/etc/issue"
 cat > "$ROOTFS_DIR/etc/motd" <<'EOF'
 PRO LINUX — Power • Speed • Freedom
