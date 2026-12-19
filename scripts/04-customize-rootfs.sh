@@ -44,6 +44,7 @@ EOF
 # Build and install the first native PRO LINUX Debian package.
 # The package is installed into the image root so dpkg tracks its files.
 PACKAGE_DIR="$ROOT_DIR/packaging/pro-linux-release"
+chmod 0755 "$PACKAGE_DIR/DEBIAN/postinst"
 PACKAGE_FILE="$ROOT_DIR/output/pro-linux-release_1.0.0_all.deb"
 mkdir -p "$ROOT_DIR/output"
 dpkg-deb --root-owner-group --build "$PACKAGE_DIR" "$PACKAGE_FILE"
