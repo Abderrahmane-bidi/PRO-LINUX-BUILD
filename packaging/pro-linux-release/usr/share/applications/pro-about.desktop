@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=About PRO LINUX
+Name[ar]=حول PRO LINUX
+Name[fr]=À propos de PRO LINUX
+Comment=View PRO LINUX system information
+Comment[ar]=عرض معلومات نظام PRO LINUX
+Comment[fr]=Afficher les informations du système PRO LINUX
+Exec=pro-about
+Icon=help-about
+Terminal=true
+Categories=System;
+StartupNotify=true
