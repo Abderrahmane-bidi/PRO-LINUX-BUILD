@@ -61,3 +61,25 @@ Do not treat a successful ISO creation as proof that all hardware boots correctl
 ## Graphical installer
 
 The live desktop includes a **Install PRO LINUX** launcher powered by Calamares. The installer provides language, keyboard, user and disk setup pages. Disk changes are not preselected; review the partition plan carefully and confirm before installation. The installer must pass BIOS/UEFI virtual-machine tests before a release is considered production-ready.
+
+
+## Community and contribution
+
+- Contribution guide: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Community standards: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+- Security reporting and update policy: [SECURITY.md](SECURITY.md)
+- Arabic user guide: [docs/ar/README.md](docs/ar/README.md)
+- English user guide: [docs/en/README.md](docs/en/README.md)
+- PRO APT repository design and readiness checklist: [packaging/repository/README.md](packaging/repository/README.md)
+
+Use GitHub Issues to report bugs and request features. GitHub Discussions should be enabled in the repository settings by a maintainer before it is advertised as an active forum.
+
+## Automated quality checks
+
+The `PRO LINUX quality checks` workflow validates shell syntax, compiles Python sources and checks that core project documentation exists on pushes and pull requests. These checks complement, but do not replace, ISO boot, installer, hardware and security testing.
+
+## Repository status — important
+
+The PRO APT repository is currently a documented implementation plan, not a published or signed APT service. No private signing key is stored in this repository. Do not configure user systems to install packages from a PRO repository until signed metadata, a published key fingerprint and clean-client installation tests are available.
+
+The live-session account configured by the current build is intended for testing. Review and change the live-session credentials and sudo policy before distributing a production image.
