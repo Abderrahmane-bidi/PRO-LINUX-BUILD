@@ -33,10 +33,22 @@ jobs:
         run: |
           python3 -m compileall -q apps
 
+      - name: Build and inspect PRO Debian package
+        run: |
+          set -euo pipefail
+          chmod 0755 packaging/pro-linux-release/DEBIAN/postinst
+          mkdir -p output/packages
+          dpkg-deb --root-owner-group --build packaging/pro-linux-release output/packages/pro-linux-release_1.0.0_all.deb
+          dpkg-deb --info output/packages/pro-linux-release_1.0.0_all.deb
+          dpkg-deb --contents output/packages/pro-linux-release_1.0.0_all.deb
+          dpkg-deb --extract output/packages/pro-linux-release_1.0.0_all.deb output/package-root
+          test -f output/package-root/usr/bin/pro-about
+          test -f output/package-root/usr/share/applications/pro-about.desktop
+
       - name: Validate required project documentation
         run: |
           set -euo pipefail
-          for file in README.md CONTRIBUTING.md CODE_OF_CONDUCT.md SECURITY.md docs/ar/README.md docs/en/README.md packaging/repository/README.md; do
+          for file in README.md CONTRIBUTING.md CODE_OF_CONDUCT.md SECURITY.md docs/ar/README.md docs/en/README.md packaging/repository/README.md packaging/README.md packaging/pro-linux-release/DEBIAN/control packaging/pro-linux-release/DEBIAN/postinst packaging/pro-linux-release/usr/bin/pro-about; do
             test -s "$file" || { echo "Missing or empty: $file"; exit 1; }
           done
           echo "Required documentation is present."
