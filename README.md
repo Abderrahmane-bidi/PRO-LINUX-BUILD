@@ -49,7 +49,7 @@ The initial live-session account is **pro** with password **live**. Change this 
 
 ## Scope and verification
 
-This engine creates a Debian-based live ISO. It does **not** yet include a disk installer or a graphical installer such as Calamares. The current automated checks inspect the ISO structure, boot records and SquashFS; a full interactive BIOS/UEFI boot test in a virtual machine is still required before calling a release fully tested.
+This engine creates a Debian-based live ISO. The live desktop is documented as including a Calamares installer launcher. Treat installation as experimental until the installer completes end-to-end tests on both BIOS and UEFI virtual machines and supported physical hardware. The automated checks inspect ISO structure, boot records and SquashFS; they do not prove that every installation scenario works.
 
 Do not treat a successful ISO creation as proof that all hardware boots correctly. Test it in a virtual machine first, then on supported hardware.
 
