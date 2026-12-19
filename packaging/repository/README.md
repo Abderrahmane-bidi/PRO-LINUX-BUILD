@@ -27,8 +27,8 @@ pool/main/<package>/<package>_<version>_amd64.deb
 Never commit a private signing key or passphrase. Use protected CI secrets only for controlled signing, preferably with an offline release-signing process. Rotate and revoke keys with a documented recovery plan.
 
 ## Current status
-- [ ] First PRO .deb package selected and built reproducibly.
-- [ ] Package QA and dependency checks automated.
+- [x] First PRO .deb package source added and integrated into the ISO build; CI builds and inspects it.\n- [ ] Package QA and reproducible-build comparison completed.
+- [x] Basic package build and content checks automated in GitHub Actions.\n- [ ] Full dependency and clean-install/upgrade QA completed.
 - [ ] Repository metadata generation tested.
 - [ ] Public signing key and fingerprint published.
 - [ ] Signed repository hosted over HTTPS.
