@@ -1,0 +1,40 @@
+name: Bug report
+description: Report a reproducible PRO LINUX problem
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not include passwords, tokens, private keys or personal information."
+  - type: input
+    id: version
+    attributes:
+      label: PRO LINUX version/build
+      placeholder: "e.g. 1.1 build 56"
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Hardware
+      placeholder: "CPU, RAM, GPU, device model"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result and sanitized logs
+    validations:
+      required: true
