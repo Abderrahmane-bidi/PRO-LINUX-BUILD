@@ -51,6 +51,33 @@ dpkg-deb --root-owner-group --build "$PACKAGE_DIR" "$PACKAGE_FILE"
 install -m 0644 "$PACKAGE_FILE" "$ROOTFS_DIR/tmp/pro-linux-release.deb"
 chroot "$ROOTFS_DIR" dpkg -i /tmp/pro-linux-release.deb
 rm -f "$ROOTFS_DIR/tmp/pro-linux-release.deb"
+# Install the official PRO LINUX wallpaper and make it the XFCE default
+# for the live account and every account created later by the installer.
+WALLPAPER_PATH="/usr/share/backgrounds/pro-linux-wallpaper.svg"
+mkdir -p "$ROOTFS_DIR/usr/share/backgrounds"
+install -m 0644 "$ROOT_DIR/pro-linux-wallpaper.svg" "$ROOTFS_DIR$WALLPAPER_PATH"
+XFCE_CONFIG_DIR="$ROOTFS_DIR/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml"
+mkdir -p "$XFCE_CONFIG_DIR"
+cat > "$XFCE_CONFIG_DIR/xfce4-desktop.xml" <<'XML'
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-desktop" version="1.0">
+  <property name="backdrop" type="empty">
+    <property name="screen0" type="empty">
+      <property name="monitor0" type="empty">
+        <property name="workspace0" type="empty">
+          <property name="last-image" type="string" value="/usr/share/backgrounds/pro-linux-wallpaper.svg"/>
+          <property name="image-style" type="int" value="5"/>
+          <property name="color-style" type="int" value="0"/>
+        </property>
+      </property>
+    </property>
+  </property>
+</channel>
+XML
+LIVE_XFCE_CONFIG="$ROOTFS_DIR/home/$LIVE_USER/.config/xfce4/xfconf/xfce-perchannel-xml"
+mkdir -p "$LIVE_XFCE_CONFIG"
+install -m 0644 "$XFCE_CONFIG_DIR/xfce4-desktop.xml" "$LIVE_XFCE_CONFIG/xfce4-desktop.xml"
+chroot "$ROOTFS_DIR" chown -R "$LIVE_USER:$LIVE_USER" "/home/$LIVE_USER/.config"
 printf '%s\n' "PRO LINUX $DISTRO_VERSION" "Based on Debian GNU/Linux 13 $DISTRO_CODENAME" "Power • Speed • Freedom" > "$ROOTFS_DIR/etc/issue"
 cat > "$ROOTFS_DIR/etc/motd" <<'EOF'
 PRO LINUX — Power • Speed • Freedom
