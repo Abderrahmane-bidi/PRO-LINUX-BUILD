@@ -24,9 +24,11 @@ jobs:
       - name: Install QEMU for boot test
         run: |
           sudo apt-get update
-          sudo apt-get install -y qemu-system-x86
+          sudo apt-get install -y qemu-system-x86 ovmf
       - name: Test ISO boot in QEMU (BIOS)
         run: sudo bash scripts/09-test-boot.sh
+      - name: Test ISO boot in QEMU (UEFI)
+        run: sudo bash scripts/10-test-uefi-boot.sh
       - name: Upload ISO and checksum
         if: always() && hashFiles('output/*.iso') != ''
         uses: actions/upload-artifact@v4
@@ -49,4 +51,4 @@ jobs:
           test -n "$SHA_FILE"
           gh release create "$TAG" "$ISO_FILE" "$SHA_FILE" \
             --title "PRO LINUX 1.0 — Build ${GITHUB_RUN_NUMBER}" \
-            --notes "PRO LINUX based on Debian 13 (Trixie), AMD64. BIOS boot test passed in QEMU. This release contains the live ISO and its SHA256 checksum."
+            --notes "PRO LINUX based on Debian 13 (Trixie), AMD64. BIOS and UEFI boot tests passed in QEMU. This release contains the live ISO and its SHA256 checksum."
