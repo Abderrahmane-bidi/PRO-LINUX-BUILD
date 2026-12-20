@@ -17,7 +17,17 @@ timeout --signal=TERM --kill-after=15s 300s "$QEMU_BIN" \
   >"$BOOT_LOG" 2>&1
 QEMU_STATUS=$?
 set -e
-if grep -Eqi 'pro-linux login:|Debian GNU/Linux 13|login:' "$BOOT_LOG"; then
+if grep -Eqi 'login:[[:space:]]* "$BOOT_LOG"; then
+  log "QEMU BIOS boot test PASSED: the live system reached a login prompt."
+  exit 0
+fi
+echo "----- QEMU boot log (last 100 lines) -----" >&2
+tail -n 100 "$BOOT_LOG" >&2 || true
+if [[ "$QEMU_STATUS" -eq 124 || "$QEMU_STATUS" -eq 137 ]]; then
+  die "QEMU timed out before a login prompt appeared."
+fi
+die "QEMU exited (status $QEMU_STATUS) before a login prompt appeared."
+ "$BOOT_LOG"; then
   log "QEMU BIOS boot test PASSED: the live system reached a login prompt."
   exit 0
 fi
